@@ -6,6 +6,7 @@ import { fetchLatestNews } from "./latestNewsSlice";
 import { useEffect } from "react";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
+import { formatDate } from "@/utils/formatters";
 
 export default function HomeLatestNews() {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export default function HomeLatestNews() {
     <div className="containerAK">
       <SectionTitle title={t("latestNewsTitle")} />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-        {status === "loading" ? (
+        {status === "loading" || status === "idle" ? (
           Array.from({ length: 3 }).map((_, index) => (
             <article
               key={index}
@@ -44,8 +45,8 @@ export default function HomeLatestNews() {
               </div>
             </article>
           ))
-        ) : latestNews.length > 0 ? (
-          latestNews
+        ) : (latestNews ?? []).length > 0 ? (
+          (latestNews ?? [])
             .slice(0, 3)
             .map(({ id, title, description, image, date }) => (
               <article
@@ -54,7 +55,7 @@ export default function HomeLatestNews() {
               >
                 <img
                   src={image}
-                  alt={t("imageAltText")}
+                  alt={title || "News image"}
                   className="w-full h-48 object-cover"
                 />
                 <div className="p-4">
@@ -62,7 +63,7 @@ export default function HomeLatestNews() {
                   <p className="text-gray-600 text-sm">{description}</p>
                   <div className="mt-4 flex justify-between items-center">
                     <span className="text-sm text-gray-500">
-                      {date.slice(0, 10)}
+                      {formatDate(date)}
                     </span>
                     <button
                       onClick={() =>

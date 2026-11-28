@@ -6,10 +6,25 @@ export const fetchLatestNews = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.get("v1/LatestNews");
-      return response.data.data;
+      return response.data?.data ?? [];
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.data || "Latest News not found!";
+        error?.response?.data?.message || "Latest News not found!";
+      return rejectWithValue(errorMessage);
+    }
+  }
+);
+
+// One news item by id (for direct links / page refresh).
+export const fetchSingleNews = createAsyncThunk(
+  "latestNews/fetchSingleNews",
+  async (id, { rejectWithValue }) => {
+    try {
+      const response = await axiosInstance.get(`v1/LatestNews/show/${id}`);
+      return response.data?.data ?? null;
+    } catch (error) {
+      const errorMessage =
+        error?.response?.data?.message || "News not found!";
       return rejectWithValue(errorMessage);
     }
   }
@@ -21,6 +36,9 @@ const latestNewsSlice = createSlice({
     latestNews: [],
     status: "idle", // idle | loading | fulfilled | failed
     error: null,
+    singleNews: null,
+    singleStatus: "idle",
+    singleError: null,
   },
   reducers: {},
   extraReducers: (builder) => {
@@ -30,11 +48,23 @@ const latestNewsSlice = createSlice({
       })
       .addCase(fetchLatestNews.fulfilled, (state, action) => {
         state.status = "fulfilled";
-        state.latestNews = action.payload;
+        state.latestNews = action.payload ?? [];
       })
       .addCase(fetchLatestNews.rejected, (state, action) => {
         state.status = "failed";
         state.error = action.payload;
+      })
+      .addCase(fetchSingleNews.pending, (state) => {
+        state.singleStatus = "loading";
+        state.singleNews = null;
+      })
+      .addCase(fetchSingleNews.fulfilled, (state, action) => {
+        state.singleStatus = "fulfilled";
+        state.singleNews = action.payload;
+      })
+      .addCase(fetchSingleNews.rejected, (state, action) => {
+        state.singleStatus = "failed";
+        state.singleError = action.payload;
       });
   },
 });

@@ -14,7 +14,7 @@ const StoryAboutUs = () => {
           <p className="text-gray-600">
             Our mission is to provide a trusted platform where buyers can
             discover great deals on electronics and sellers can reach a global
-            audience. We're committed to maintaining the highest standards of
+            audience. We&apos;re committed to maintaining the highest standards of
             security and customer service.
           </p>
         </div>

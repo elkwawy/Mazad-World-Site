@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { AiOutlineUser } from "react-icons/ai";
 import { useFormik } from "formik";
@@ -40,7 +40,7 @@ const LoginFlot = () => {
         .email("Invalid email address")
         .required("Email is Required"),
       password: Yup.string()
-        .min(6, "Must be at least 6 characters")
+        .min(8, "Must be at least 8 characters")
         .required("Password is Required"),
     }),
     onSubmit: async (values) => {
@@ -87,20 +87,18 @@ const LoginFlot = () => {
               condition={formik.errors.password && formik.touched.password}
               errorMessage={formik.errors.password}
             />
-            {/*
-              <Link
-                to="/login/forgetPassword"
-                className="text-[#2DA5F3] ml-auto font-medium text-sm"
-              >
-                Forget Password
-              </Link>
-              */}
+            <Link
+              to="/forgot-password"
+              className="text-[#2DA5F3] ml-auto font-medium text-sm"
+            >
+              Forget Password
+            </Link>
             <ButtonForm title="LOGIN" loading={loading} type="submit" />
           </form>
           <div className="flex justify-center mt-3 mr-8">
             Don’t have account
           </div>
-          <Link to="/SignUp">
+          <Link to="/signup">
             <button
               onClick={toggleMenu}
               className="bg-white trans border-secondary hover:border-primary rounded-md mt-3 h-[48px] max-md:w-[277px] w-[360px] flex justify-center items-center gap-2 text-sm font-semibold text-secondary border shadow-[#FFE7D6] "

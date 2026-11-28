@@ -25,6 +25,29 @@ body {
   font-family: "Nunito Sans", sans-serif;
   overflow-x: hidden;
   color: black;
+  /* Never a stark-white viewport: matches the boot shell and the
+     app background while pages load. */
+  background-color: #f8fafc;
+}
+
+/* Route-change progress bar (RouteProgress.jsx): sweeps across
+   the top on every navigation, then fades out. */
+.route-progress-bar {
+  animation: route-progress 0.9s ease-out forwards;
+}
+@keyframes route-progress {
+  0% {
+    width: 0;
+    opacity: 1;
+  }
+  70% {
+    width: 85%;
+    opacity: 1;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
 }
 ul {
   list-style: none;
@@ -43,8 +66,11 @@ a {
   text-decoration: none;
   color: black;
 }
-*:focus {
-  outline: none;
+/* Keep a visible keyboard focus indicator (accessibility):
+   the old `*:focus { outline: none }` removed it entirely. */
+:focus-visible {
+  outline: 2px solid var(--sec-color);
+  outline-offset: 2px;
 }
 .trans {
   transition: all;

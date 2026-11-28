@@ -6,10 +6,10 @@ export const fetchSellers = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.get("v1/featured-sellers");
-      return response.data.data;
+      return response.data?.data ?? [];
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.data || "Sellers not found!";
+        error?.response?.data?.message || "Sellers not found!";
       return rejectWithValue(errorMessage);
     }
   }
@@ -30,7 +30,7 @@ const sellersSlice = createSlice({
       })
       .addCase(fetchSellers.fulfilled, (state, action) => {
         state.status = "fulfilled";
-        state.sellers = action.payload;
+        state.sellers = action.payload ?? [];
       })
       .addCase(fetchSellers.rejected, (state, action) => {
         state.status = "failed";

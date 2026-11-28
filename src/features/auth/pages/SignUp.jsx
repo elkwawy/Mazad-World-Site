@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -24,7 +23,7 @@ function SignUp() {
         .email("Invalid email address")
         .required("Email is required"),
       password: Yup.string()
-        .min(6, "Must be at least 6 characters")
+        .min(8, "Must be at least 8 characters")
         .required("Password is required"),
       password_confirmation: Yup.string()
         .oneOf([Yup.ref("password"), null], "Passwords must match")

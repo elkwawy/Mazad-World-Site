@@ -2,8 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
-import { useDispatch, useSelector } from "react-redux";
-import { fetchCategories } from "./categoriesSlice";
+import { useSelector } from "react-redux";
 import EmptyPage from "@/staticPages/EmptyPage";
 
 export default function CategoriesPage() {
@@ -13,7 +12,7 @@ export default function CategoriesPage() {
     (state) => state.categories
   );
 
-  if (status === "succeeded" && categories.length === 0) {
+  if (status === "succeeded" && (categories ?? []).length === 0) {
     return <EmptyPage name={"Categories"} />;
   }
 
@@ -34,7 +33,7 @@ export default function CategoriesPage() {
                 <Skeleton width={80} height={20} />
               </div>
             ))
-          : categories.map(({ id, name, photo }) => (
+          : (categories ?? []).map(({ id, name, photo }) => (
               <Link
                 key={id}
                 state={{ name }}
@@ -43,7 +42,7 @@ export default function CategoriesPage() {
               >
                 <img
                   src={photo}
-                  alt="category"
+                  alt={name}
                   className="w-[100px] h-[100px] object-cover rounded-md"
                 />
                 <h3 className="text-gray-800 font-medium">{name}</h3>

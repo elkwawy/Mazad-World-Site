@@ -18,18 +18,12 @@ export default function HomeSellers() {
     }
   }, [dispatch, status]);
 
-  console.log(sellers);
-
   return (
     <div className="containerAK">
-      <SectionTitle
-        title={t("featured_sellers")}
-        // viewAll={t("view_all_sellers")}
-        to={"/sellers"}
-      />
+      <SectionTitle title={t("featured_sellers")} to={"/sellers"} />
 
       <div className="grid md:grid-cols-3 gap-6 mt-8">
-        {status == "loading" ? (
+        {status === "loading" || status === "idle" ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div
               key={index}
@@ -40,30 +34,39 @@ export default function HomeSellers() {
               <Skeleton height={14} width="50%" />
             </div>
           ))
-        ) : sellers.length > 0 ? (
-          sellers.slice(0, 3).map((seller) => (
+        ) : (sellers ?? []).length > 0 ? (
+          (sellers ?? []).slice(0, 3).map((seller) => (
             <div
               key={seller.id}
               className="bg-white rounded-lg p-6 shadow border border-gray-200"
             >
               <div className="flex items-center gap-4 mb-4">
+                {seller.image ? (
+                  <img
+                    src={seller.image}
+                    alt={`${seller.name} photo`}
+                    className="w-14 h-14 rounded-full object-cover"
+                  />
+                ) : (
+                  <span className="w-14 h-14 rounded-full bg-sec-color text-white flex items-center justify-center font-bold text-xl">
+                    {(seller.name || "?")[0].toUpperCase()}
+                  </span>
+                )}
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <h3 className="font-semibold">{seller.name}</h3>
-                    {/*
-                      
-                      {seller.status ? (
-                        <FiCheck
+                    {/* The API returns status as a boolean, not 1/0. */}
+                    {seller.status === true ? (
+                      <FiCheck
                         className="text-green-500"
                         title={t("verified_seller")}
-                        />
-                      ) : (
-                        <FiXCircle
+                      />
+                    ) : (
+                      <FiXCircle
                         className="text-red-500"
                         title={t("unverified_seller")}
-                        />
-                      )}
-                      */}
+                      />
+                    )}
                   </div>
                   <div className="flex items-center gap-1 text-sm">
                     <FiStar className="text-yellow-400" />
@@ -79,10 +82,12 @@ export default function HomeSellers() {
                   <span className="text-gray-500">{t("status")}</span>
                   <span
                     className={`font-medium ${
-                      seller.status === 1 ? "text-green-500" : "text-secondary"
+                      seller.status === true
+                        ? "text-green-500"
+                        : "text-secondary"
                     }`}
                   >
-                    {seller.status === 1 ? t("active") : t("inactive")}
+                    {seller.status === true ? t("active") : t("inactive")}
                   </span>
                 </div>
               </div>

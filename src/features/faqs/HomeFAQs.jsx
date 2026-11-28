@@ -27,7 +27,7 @@ export default function HomeFAQs() {
     <div className="grid grid-cols-1 md:grid-cols-[65%_30%] items-center justify-between gap-8 containerAK">
       <div className="space-y-6">
         <SectionTitle title="Frequently Asked Questions" />
-        {status === "loading" ? (
+        {status === "loading" || status === "idle" ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div
               key={index}
@@ -36,8 +36,8 @@ export default function HomeFAQs() {
               <Skeleton height={40} width="100%" />
             </div>
           ))
-        ) : faqs.length > 0 ? (
-          faqs.map((faq, index) => (
+        ) : (faqs ?? []).length > 0 ? (
+          (faqs ?? []).map((faq, index) => (
             <div
               key={index}
               className="bg-white shadow-md rounded-xl p-5 border border-gray-300 transition-all hover:shadow-lg"

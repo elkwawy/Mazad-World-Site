@@ -3,8 +3,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchCategories } from "@/features/categories/categoriesSlice";
 import { fetchAuctions } from "@/features/auctions/auctionsSlice";
 import { fetchSellers } from "@/features/sellers/sellersSlice";
-import { fetchCustomers } from "../../../redux/slices/customersSlice";
 import Skeleton from "react-loading-skeleton";
+
+// The "Customers" card was removed with the customersSlice: the
+// Customer entity was deleted on the backend (migration 000021)
+// and GET v1/customers returns 404, so the count was always 0.
 const StatusAboutUs = () => {
   const dispatch = useDispatch();
   const { auctions, status: statusAuctions } = useSelector(
@@ -16,53 +19,38 @@ const StatusAboutUs = () => {
   const { categories, status: statusCategories } = useSelector(
     (state) => state.categories
   );
-  const { customers, status: statusCustomers } = useSelector(
-    (state) => state.customers
-  );
 
   useEffect(() => {
     if (statusAuctions === "idle") dispatch(fetchAuctions());
     if (statusSellers === "idle") dispatch(fetchSellers());
     if (statusCategories === "idle") dispatch(fetchCategories());
-    if (statusCustomers === "idle") dispatch(fetchCustomers());
-  }, [
-    dispatch,
-    statusAuctions,
-    statusSellers,
-    statusCategories,
-    statusCustomers,
-  ]);
+  }, [dispatch, statusAuctions, statusSellers, statusCategories]);
 
   const stats = [
     {
       label: "Auctions",
-      count: auctions.length,
+      count: (auctions ?? []).length,
       status: statusAuctions,
     },
     {
       label: "Categories",
-      count: categories.length,
+      count: (categories ?? []).length,
       status: statusCategories,
     },
     {
-      label: "Customers",
-      count: customers.length,
-      status: statusCustomers,
-    },
-    {
       label: "Sellers",
-      count: sellers.length,
+      count: (sellers ?? []).length,
       status: statusSellers,
     },
   ];
 
   return (
     <div className="containerAK py-10">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
         {stats.map(({ label, count, status }) => (
           <div key={label} className="text-center">
             <div className="text-4xl font-bold text-secondary mb-2">
-              {status === "loading" ? (
+              {status === "loading" || status === "idle" ? (
                 <Skeleton width={38} height={38} />
               ) : (
                 count

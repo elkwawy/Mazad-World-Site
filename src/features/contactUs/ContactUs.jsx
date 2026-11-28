@@ -1,8 +1,16 @@
-import { FiMail, FiPhone, FiMapPin } from "react-icons/fi";
+import { FiPhone, FiMapPin } from "react-icons/fi";
 import useLocalization from "@/hooks/useLocalization";
 import ContactForm from "./components/ContactForm";
+import { useSelector } from "react-redux";
+
+// Contact numbers come from the Hero API where available. The
+// old hard-coded phone (+20 123 456 789) and email
+// (mazadWorld@info.com) were fake, so those rows were removed —
+// no business contact details are invented here.
 export default function ContactUs() {
   const { t } = useLocalization();
+  const { hero } = useSelector((state) => state.hero);
+  const contactNumbers = hero?.contact_numbers ?? [];
 
   return (
     <div className="min-h-screen py-7">
@@ -33,28 +41,24 @@ export default function ContactUs() {
                     <p className="text-gray-600">{t("contact_us.address")}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="bg-secondary/10 p-3 rounded-full">
-                    <FiPhone className="text-secondary text-xl" />
+                {contactNumbers.map((number) => (
+                  <div key={number} className="flex items-center gap-4">
+                    <div className="bg-secondary/10 p-3 rounded-full">
+                      <FiPhone className="text-secondary text-xl" />
+                    </div>
+                    <div>
+                      <h3 className="font-medium">
+                        {t("contact_us.phone_title")}
+                      </h3>
+                      <a
+                        href={`tel:${number}`}
+                        className="text-gray-600 hover:underline"
+                      >
+                        {number}
+                      </a>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="font-medium">
-                      {t("contact_us.phone_title")}
-                    </h3>
-                    <p className="text-gray-600">{t("contact_us.phone")}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="bg-secondary/10 p-3  rounded-full">
-                    <FiMail className="text-secondary text-xl" />
-                  </div>
-                  <div>
-                    <h3 className="font-medium">
-                      {t("contact_us.email_title")}
-                    </h3>
-                    <p className="text-gray-600">{t("contact_us.email_mw")}</p>
-                  </div>
-                </div>
+                ))}
               </div>
             </div>
             {/* Business Hours */}

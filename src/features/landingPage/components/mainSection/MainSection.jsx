@@ -2,7 +2,7 @@ import useLocalization from "@/hooks/useLocalization";
 import IntroSection from "./IntroSection";
 import HomeCategories from "@/features/categories/HomeCategories";
 import AuctionsCarousel from "./AuctionsCarousel";
-const mainSection = () => {
+const MainSection = () => {
   const { dir } = useLocalization();
 
   return (
@@ -19,4 +19,4 @@ const mainSection = () => {
   );
 };
 
-export default mainSection;
+export default MainSection;

@@ -1,8 +1,22 @@
 import useLocalization from "@/hooks/useLocalization";
-import { FaFacebook, FaTwitter, FaInstagram, FaLinkedin } from "react-icons/fa";
+import { useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import { FiPhone } from "react-icons/fi";
 
+// The Hero section comes from GET v1/hero-section/show (managed
+// from the admin dashboard): best auctions, navbar links and
+// contact numbers. The Hero API carries no title/description, so
+// the welcome copy stays the site's own text — but the featured
+// auction and the contact numbers are real API data. The old
+// generic social links (facebook.com, twitter.com, ...) pointed
+// at the platforms' home pages, not the platform's pages, so they
+// were removed rather than kept as fake contact data.
 const IntroSection = () => {
   const { t } = useLocalization();
+  const { hero } = useSelector((state) => state.hero);
+  const contactNumbers = hero?.contact_numbers ?? [];
+  const bestAuctionId = (hero?.best_auctions ?? [])[0];
+
   return (
     <div className="bg-gray-100 py-7 px-12 max-lg:px-7 max-sm:px-4 rounded-lg relative overflow-hidden text-center">
       <h2 className="text-[29px] font-bold text-primary mb-4">
@@ -12,41 +26,29 @@ const IntroSection = () => {
         {t("about_us.heroDescription")}
       </p>
 
-      <p className="text-gray-600 mt-4">
-        Follow us and stay updated with the latest auctions!
-      </p>
+      {bestAuctionId ? (
+        <div className="mt-5">
+          <Link
+            to={`/auction/${bestAuctionId}`}
+            className="inline-block bg-secondary text-white px-6 py-2 rounded-full hover:bg-secondary/90 transition-colors"
+          >
+            View featured auction
+          </Link>
+        </div>
+      ) : null}
 
-      {/* Social Media Icons */}
-      <div className="mt-3 flex justify-center gap-5">
-        <a
-          href="https://facebook.com"
-          target="_blank"
-          className="text-gray-500 text-3xl hover:text-blue-800"
-        >
-          <FaFacebook />
-        </a>
-        <a
-          href="https://twitter.com"
-          target="_blank"
-          className="text-gray-500 text-3xl hover:text-blue-600"
-        >
-          <FaTwitter />
-        </a>
-        <a
-          href="https://instagram.com"
-          target="_blank"
-          className="text-gray-500 text-3xl hover:text-pink-700"
-        >
-          <FaInstagram />
-        </a>
-        <a
-          href="https://linkedin.com"
-          target="_blank"
-          className="text-gray-500 text-3xl hover:text-blue-900"
-        >
-          <FaLinkedin />
-        </a>
-      </div>
+      {contactNumbers.length > 0 ? (
+        <div className="mt-5 flex flex-wrap justify-center gap-4 text-gray-700">
+          {contactNumbers.map((number) => (
+            <span key={number} className="flex items-center gap-1.5">
+              <FiPhone className="text-secondary" aria-hidden="true" />
+              <a href={`tel:${number}`} className="hover:underline">
+                {number}
+              </a>
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 };

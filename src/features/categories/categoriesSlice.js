@@ -6,7 +6,7 @@ export const fetchCategories = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axiosInstance.get("v1/category/show");
-      return response.data.categories;
+      return response.data?.data ?? [];
     } catch (error) {
       const errorMessage =
         error?.response?.data?.message || "Category not found!";
@@ -22,7 +22,7 @@ export const fetchProductsCategory = createAsyncThunk(
       const response = await axiosInstance.get(
         `v1/auctions/show?categoryId=${categoryId}`
       );
-      return response.data.auctions;
+      return response.data?.data ?? [];
     } catch (error) {
       const errorMessage =
         error?.response?.data?.message || "Products Category not found!";
@@ -48,7 +48,7 @@ const categoriesSlice = createSlice({
       })
       .addCase(fetchCategories.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.categories = action.payload;
+        state.categories = action.payload ?? [];
       })
       .addCase(fetchCategories.rejected, (state, action) => {
         state.status = "failed";
@@ -59,7 +59,7 @@ const categoriesSlice = createSlice({
       })
       .addCase(fetchProductsCategory.fulfilled, (state, action) => {
         state.statusPC = "succeeded";
-        state.productsCategory = action.payload;
+        state.productsCategory = action.payload ?? [];
       })
       .addCase(fetchProductsCategory.rejected, (state, action) => {
         state.statusPC = "failed";

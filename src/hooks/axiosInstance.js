@@ -2,23 +2,65 @@ import { path } from "@/constant/paths";
 import axios from "axios";
 import Cookies from "js-cookie";
 
-const token = Cookies.get(path.token);
-console.log(token);
+// API base URL comes from the environment. A production build
+// without VITE_API_URL fails loudly (see vite.config.js); in dev
+// the local QA backend is the default.
+const baseURL =
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 
 const axiosInstance = axios.create({
-  baseURL: "https://auc.masar-soft.com/api",
+  baseURL,
+  headers: {
+    Accept: "application/json",
+  },
 });
 
-axiosInstance.defaults.headers.get["Authorization"] = `Bearer ${token}`;
-axiosInstance.defaults.headers.put["Authorization"] = `Bearer ${token}`;
-axiosInstance.defaults.headers.delete["Authorization"] = `Bearer ${token}`;
-axiosInstance.defaults.headers.post["Authorization"] = `Bearer ${token}`;
+// The token is read from the cookie on EVERY request — never
+// captured once at import time (a stale closure made every
+// authenticated request after login fail with 401).
 axiosInstance.interceptors.request.use(
   (config) => {
-    config.headers.Authorization = `Bearer ${token}`;
+    // Keep an explicitly-set Authorization header (e.g. the seller
+    // token, which lives in a different cookie).
+    if (!config.headers.Authorization) {
+      const token = Cookies.get(path.token);
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    }
     return config;
   },
+  (error) => Promise.reject(error)
+);
+
+// Central handling of the statuses that matter across the site:
+// 401 = token expired/invalid -> drop the session and go to login.
+// 429 = rate limit -> tell the user to wait instead of a blank page.
+// 403 = not allowed (e.g. unverified client) -> surface the message.
+axiosInstance.interceptors.response.use(
+  (response) => response,
   (error) => {
+    const status = error?.response?.status;
+    if (status === 401) {
+      const url = error?.config?.url || "";
+      // Never bounce the login/register/OTP calls themselves.
+      const isAuthCall =
+        url.includes("site/login") ||
+        url.includes("site/register") ||
+        url.includes("site/verify-otp") ||
+        url.includes("site/resend-otp") ||
+        url.includes("site/forgot-password") ||
+        url.includes("site/reset-password") ||
+        url.includes("seller/login") ||
+        url.includes("seller/register");
+      if (!isAuthCall && Cookies.get(path.token)) {
+        Cookies.remove(path.token);
+        Cookies.remove(path.user);
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new Event("mazad:session-expired"));
+        }
+      }
+    }
     return Promise.reject(error);
   }
 );

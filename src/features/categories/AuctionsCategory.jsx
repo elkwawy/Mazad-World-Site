@@ -36,7 +36,7 @@ const AuctionsCategory = () => {
       {/* عرض المنتجات أو السكليتون */}
       {!error && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {statusPC === "loading"
+          {statusPC === "loading" || statusPC === "idle"
             ? Array.from({ length: 6 }).map((_, index) => (
                 <div key={index} className="p-4 border rounded-lg shadow-md">
                   <Skeleton height={200} className="mb-4" />
@@ -44,14 +44,14 @@ const AuctionsCategory = () => {
                   <Skeleton height={20} width="60%" />
                 </div>
               ))
-            : productsCategory.map((auction) => (
+            : (productsCategory ?? []).map((auction) => (
                 <AuctionCard key={auction.id} auction={auction} />
               ))}
         </div>
       )}
 
       {/* لا توجد مزادات */}
-      {!error && statusPC === "succeeded" && productsCategory.length === 0 && (
+      {!error && statusPC === "succeeded" && (productsCategory ?? []).length === 0 && (
         <p className="flex justify-center mt-[150px] text-gray-500 font-medium">
           No auctions available at the moment
         </p>

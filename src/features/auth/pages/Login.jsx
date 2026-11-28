@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -21,7 +20,7 @@ function Login() {
         .email("Invalid email address")
         .required("Email is Required"),
       password: Yup.string()
-        .min(6, "Must be at least 6 characters")
+        .min(8, "Must be at least 8 characters")
         .required("Password is Required"),
     }),
     onSubmit: async (values) => {
@@ -74,14 +73,12 @@ function Login() {
               PasswordLight={formik.values.password.length}
             />
 
-            {/*
-              <Link
-              to="/login/forgetPassword"
+            <Link
+              to="/forgot-password"
               className="text-[#2DA5F3] font-medium -ml-3 text-sm max-md:ml-10"
-              >
+            >
               Forget Password
-              </Link>
-              */}
+            </Link>
 
             <ButtonForm title="Sign In" loading={loading} type="submit" />
           </form>

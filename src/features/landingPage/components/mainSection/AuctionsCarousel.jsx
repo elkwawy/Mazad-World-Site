@@ -10,8 +10,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { ImHammer2 } from "react-icons/im";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
-import { Link } from "react-router-dom";
-import { getAuctionStatus } from "@/utils/getAuctionStatus";
 import AuctionCardHome from "./AuctionCardHome";
 
 const AuctionsCarousel = () => {
@@ -29,7 +27,7 @@ const AuctionsCarousel = () => {
   if (status === "failed") {
     return (
       <div className="text-center py-10 text-red-600 font-semibold">
-        {t("An error occurred while loading auctions")} 😓
+        {t("auctions.load_error")} 😓
         <br />
         <span className="text-sm text-gray-500">{error}</span>
       </div>
@@ -37,10 +35,10 @@ const AuctionsCarousel = () => {
   }
 
   // No data state
-  if (status === "succeeded" && auctions.length === 0) {
+  if (status === "succeeded" && (auctions ?? []).length === 0) {
     return (
       <div className="text-center py-10 text-gray-500 font-medium">
-        {t("No auctions available at the moment")}
+        {t("auctions.empty")}
         <div className="mt-4 text-3xl text-gray-400 flex justify-center">
           <ImHammer2 />
         </div>
@@ -62,7 +60,10 @@ const AuctionsCarousel = () => {
       slidesPerView={1}
       className="mySwiper w-full"
     >
-      {status === "loading"
+      {/* idle shows the skeleton too: on first paint the fetch has
+        not been dispatched yet (useEffect runs after render), so
+        "loading"-only rendered an empty Swiper — a blank gap. */}
+      {status === "loading" || status === "idle"
         ? Array.from({ length: 3 }).map((_, index) => (
             <SwiperSlide key={index} className="bg-gray-100 p-6 rounded-lg">
               <div className="bg-gray-100 mt-1 p-8 rounded-lg">
@@ -82,7 +83,7 @@ const AuctionsCarousel = () => {
               </div>
             </SwiperSlide>
           ))
-        : auctions.slice(0, 3).map((auction) => (
+        : (auctions ?? []).slice(0, 3).map((auction) => (
             <SwiperSlide
               key={auction.id}
               className="bg-gray-100 p-6 rounded-lg relative overflow-hidden"
@@ -93,6 +94,5 @@ const AuctionsCarousel = () => {
     </Swiper>
   );
 };
-
 
 export default AuctionsCarousel;

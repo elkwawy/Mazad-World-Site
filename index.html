@@ -2,15 +2,96 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mazad World</title>
+    <meta
+      name="description"
+      content="Mazad World — your trusted destination for online auctions. Bid on electronics, cars, real estate, watches and collectibles in a secure marketplace."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mazad World" />
+    <meta property="og:title" content="Mazad World — Online Auctions" />
+    <meta
+      property="og:description"
+      content="Bid on electronics, cars, real estate, watches and collectibles in a secure online auction marketplace."
+    />
+    <meta property="og:image" content="/favicon.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Mazad World — Online Auctions" />
+    <meta
+      name="twitter:description"
+      content="Bid on electronics, cars, real estate, watches and collectibles in a secure online auction marketplace."
+    />
+    <title>Mazad World — Online Auctions</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Boot shell: #root is empty until the JS bundle loads and
+      React mounts, which used to be a blank white page. This
+      inline shell (no JS, no bundle needed) shows the brand
+      header + logo + spinner immediately; React replaces it on
+      first render. -->
+    <div id="root">
+      <div
+        style="
+          min-height: 100vh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 16px;
+          background: #f8fafc;
+          font-family: sans-serif;
+          text-align: center;
+        "
+      >
+        <div
+          style="
+            width: 100%;
+            height: 70px;
+            background: #1b6392;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: absolute;
+            top: 0;
+            left: 0;
+          "
+        >
+          <img
+            src="/favicon.png"
+            alt="Mazad World logo"
+            style="width: 38px; height: 38px"
+          />
+          <span style="color: #fff; font-size: 24px; font-weight: 700">
+            Mazad World
+          </span>
+        </div>
+        <div
+          style="
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 4px solid #e2e8f0;
+            border-top-color: #1b6392;
+            animation: mazad-boot-spin 0.8s linear infinite;
+          "
+        ></div>
+        <p style="color: #475569; font-size: 16px; margin: 0">
+          Loading Mazad World…
+        </p>
+      </div>
+      <style>
+        @keyframes mazad-boot-spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      </style>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>/</loc></url>
+  <url><loc>/auctions</loc></url>
+  <url><loc>/categories</loc></url>
+  <url><loc>/aboutUs</loc></url>
+  <url><loc>/contactUs</loc></url>
+  <url><loc>/login</loc></url>
+  <url><loc>/signup</loc></url>
+  <url><loc>/seller/register</loc></url>
+  <url><loc>/seller/login</loc></url>
+</urlset>
