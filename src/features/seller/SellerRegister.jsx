@@ -6,11 +6,13 @@ import Navgit from "@/features/auth/components/Navgit";
 import InputForm from "@/components/helpers/InputForm";
 import PasswordForm from "@/components/helpers/PasswordForm";
 import ButtonForm from "@/components/helpers/ButtonForm";
+import useLocalization from "@/hooks/useLocalization";
 
 // Seller registration: POST /seller/register. The account is
 // created as PENDING — an admin must approve it before the seller
 // can create auctions.
 function SellerRegister() {
+  const { t } = useLocalization();
   const { handleSellerRegister, loading } = useSellerAuth();
 
   const formik = useFormik({
@@ -23,18 +25,18 @@ function SellerRegister() {
       password_confirmation: "",
     },
     validationSchema: Yup.object({
-      name: Yup.string().required("Name is required"),
+      name: Yup.string().required(t("validation.nameRequired")),
       email: Yup.string()
-        .email("Invalid email address")
-        .required("Email is required"),
+        .email(t("validation.emailInvalid"))
+        .required(t("validation.emailRequired")),
       phone: Yup.string(),
       business_name: Yup.string(),
       password: Yup.string()
-        .min(8, "Must be at least 8 characters")
-        .required("Password is required"),
+        .min(8, t("validation.passwordMin"))
+        .required(t("validation.passwordRequired")),
       password_confirmation: Yup.string()
-        .oneOf([Yup.ref("password"), null], "Passwords must match")
-        .required("Confirm password is required"),
+        .oneOf([Yup.ref("password"), null], t("validation.passwordsMustMatch"))
+        .required(t("validation.confirmPasswordRequired")),
     }),
     onSubmit: async (values) => {
       await handleSellerRegister(values);
@@ -51,10 +53,10 @@ function SellerRegister() {
               to="/seller/login"
               className="w-[50%] h-[60px] flex items-center justify-center"
             >
-              Seller Sign In
+              {t("seller.sellerSignIn")}
             </Link>
             <button className="w-[50%] h-[60px] border-b-4 border-secondary">
-              Seller Sign Up
+              {t("seller.sellerSignUp")}
             </button>
           </div>
 
@@ -63,40 +65,40 @@ function SellerRegister() {
             onSubmit={formik.handleSubmit}
           >
             <InputForm
-              labelName="Name"
+              labelName={t("auth.name")}
               type="text"
               name="name"
               value={formik.values.name}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               condition={formik.errors.name && formik.touched.name}
-              placeholder="Your name"
+              placeholder={t("account.namePlaceholder")}
               errorMessage={formik.errors.name}
             />
             <InputForm
-              labelName="Email"
+              labelName={t("auth.email")}
               type="text"
               name="email"
               value={formik.values.email}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               condition={formik.errors.email && formik.touched.email}
-              placeholder="Enter your email"
+              placeholder={t("auth.emailPlaceholder")}
               errorMessage={formik.errors.email}
             />
             <InputForm
-              labelName="Phone"
+              labelName={t("seller.phone")}
               type="text"
               name="phone"
               value={formik.values.phone}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               condition={formik.errors.phone && formik.touched.phone}
-              placeholder="Phone (optional)"
+              placeholder={t("seller.phonePlaceholder")}
               errorMessage={formik.errors.phone}
             />
             <InputForm
-              labelName="Business name"
+              labelName={t("seller.businessName")}
               type="text"
               name="business_name"
               value={formik.values.business_name}
@@ -105,11 +107,11 @@ function SellerRegister() {
               condition={
                 formik.errors.business_name && formik.touched.business_name
               }
-              placeholder="Business name (optional)"
+              placeholder={t("seller.businessNamePlaceholder")}
               errorMessage={formik.errors.business_name}
             />
             <PasswordForm
-              labelName="Password"
+              labelName={t("auth.password")}
               type="password"
               name="password"
               value={formik.values.password}
@@ -120,7 +122,7 @@ function SellerRegister() {
               PasswordLight={formik.values.password.length}
             />
             <PasswordForm
-              labelName="Confirm Password"
+              labelName={t("auth.confirmPassword")}
               type="password"
               name="password_confirmation"
               value={formik.values.password_confirmation}
@@ -133,9 +135,9 @@ function SellerRegister() {
               errorMessage={formik.errors.password_confirmation}
               PasswordLight={formik.values.password_confirmation.length}
             />
-            <ButtonForm title="Register as Seller" loading={loading} type="submit" />
+            <ButtonForm title={t("seller.registerAsSeller")} loading={loading} type="submit" />
             <p className="text-sm text-gray-500 text-center">
-              Your account will be pending until an admin approves it.
+              {t("seller.pendingApprovalNote")}
             </p>
           </form>
         </div>

@@ -5,6 +5,7 @@ import { cookieOptions } from "@/utils/cookieOptions";
 import { path } from "@/constant/paths";
 import axiosInstance from "@/hooks/axiosInstance";
 import { showToast } from "@/utils/showToast";
+import useLocalization from "@/hooks/useLocalization";
 import { useDispatch } from "react-redux";
 import { setSeller, clearSeller } from "@/features/seller/sellerSlice";
 
@@ -13,6 +14,7 @@ import { setSeller, clearSeller } from "@/features/seller/sellerSlice";
 // the account before the seller can create auctions. A pending
 // seller may still log in and see their own status.
 const useSellerAuth = () => {
+  const { t } = useLocalization();
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
@@ -40,14 +42,13 @@ const useSellerAuth = () => {
       const response = await axiosInstance.post("seller/register", values);
       showToast(
         "success",
-        response.data?.message ||
-          "Seller registered! Your account is pending admin approval."
+        response.data?.message || t("toasts.sellerRegistered")
       );
       navigate(`/seller/login`);
       return true;
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.message || "An unexpected error occurred!";
+        error?.response?.data?.message || t("toasts.unexpectedError");
       showToast("error", errorMessage);
       return false;
     } finally {
@@ -60,12 +61,12 @@ const useSellerAuth = () => {
     try {
       const response = await axiosInstance.post("seller/login", values);
       saveSession(response.data?.data);
-      showToast("success", "Login successful!");
+      showToast("success", t("toasts.loginSuccess"));
       navigate(`/seller/dashboard`);
       return true;
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.message || "An unexpected error occurred!";
+        error?.response?.data?.message || t("toasts.unexpectedError");
       showToast("error", errorMessage);
       return false;
     } finally {
@@ -86,7 +87,7 @@ const useSellerAuth = () => {
     }
     clearSession();
     navigate(`/seller/login`);
-    showToast("success", "Logout successful!");
+    showToast("success", t("toasts.logoutSuccess"));
   };
 
   const handleSellerForgotPassword = async (email) => {
@@ -97,13 +98,12 @@ const useSellerAuth = () => {
       });
       showToast(
         "success",
-        response.data?.message ||
-          "If an account exists for this email, a password reset link has been sent."
+        response.data?.message || t("toasts.forgotSent")
       );
       return true;
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.message || "An unexpected error occurred!";
+        error?.response?.data?.message || t("toasts.unexpectedError");
       showToast("error", errorMessage);
       return false;
     } finally {
@@ -117,14 +117,14 @@ const useSellerAuth = () => {
       await axiosInstance.post("seller/reset-password", values);
       showToast(
         "success",
-        "Password reset successfully! Please sign in with your new password."
+        t("toasts.passwordResetSuccess")
       );
       navigate(`/seller/login`);
       return true;
     } catch (error) {
       const errorMessage =
         error?.response?.data?.message ||
-        "Could not reset the password — the link may have expired.";
+        t("toasts.resetFailed");
       showToast("error", errorMessage);
       return false;
     } finally {

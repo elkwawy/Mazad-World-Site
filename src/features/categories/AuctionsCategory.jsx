@@ -53,7 +53,7 @@ const AuctionsCategory = () => {
       {/* لا توجد مزادات */}
       {!error && statusPC === "succeeded" && (productsCategory ?? []).length === 0 && (
         <p className="flex justify-center mt-[150px] text-gray-500 font-medium">
-          No auctions available at the moment
+          {t("misc.noAuctionsText")}
         </p>
       )}
     </div>

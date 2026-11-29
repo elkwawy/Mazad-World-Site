@@ -8,10 +8,12 @@ import {
 } from "@/features/account/accountSlice";
 import { showToast } from "@/utils/showToast";
 import useAuthHook from "@/features/auth/hooks/useAuthHook";
+import useLocalization from "@/hooks/useLocalization";
 
 // Heart toggle for the watchlist. Unauthenticated users are sent
 // to login; unverified clients get the backend's 403 surfaced.
 const WatchButton = ({ auctionId, watched, className = "" }) => {
+  const { t } = useLocalization();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthHook();
@@ -21,7 +23,7 @@ const WatchButton = ({ auctionId, watched, className = "" }) => {
     e.preventDefault();
     e.stopPropagation();
     if (!isAuthenticated) {
-      showToast("error", "Please sign in to use the watchlist.");
+      showToast("error", t("toasts.signInWatchlist"));
       navigate("/login");
       return;
     }
@@ -44,8 +46,8 @@ const WatchButton = ({ auctionId, watched, className = "" }) => {
       type="button"
       onClick={toggle}
       disabled={busy}
-      aria-label={watched ? "Remove from watchlist" : "Add to watchlist"}
-      title={watched ? "Remove from watchlist" : "Add to watchlist"}
+      aria-label={watched ? t("watchlist.remove") : t("watchlist.add")}
+      title={watched ? t("watchlist.remove") : t("watchlist.add")}
       className={`flex items-center justify-center w-9 h-9 rounded-full bg-white shadow hover:scale-105 transition disabled:opacity-50 ${className}`}
     >
       {watched ? (

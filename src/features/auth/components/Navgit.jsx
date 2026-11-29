@@ -1,6 +1,8 @@
 import { useLocation, Link } from "react-router-dom";
+import useLocalization from "@/hooks/useLocalization";
 
 const Navgit = () => {
+  const { t } = useLocalization();
   const location = useLocation();
 
   // Split the path into segments for dynamic breadcrumbs
@@ -10,10 +12,13 @@ const Navgit = () => {
 
   // Map path segments to breadcrumb labels
   const breadcrumbMap = {
-    "user-account": "User Account",
-    "sign-in": "Sign In",
-    "forget-password": "Forget Password",
-    "reset-password": "Reset Password",
+    "user-account": t("nav.userAccount"),
+    "sign-in": t("auth.signIn"),
+    "forget-password": t("auth.forgotPassword"),
+    "reset-password": t("auth.resetPassword"),
+    seller: t("nav.seller"),
+    login: t("auth.signIn"),
+    register: t("auth.signUp"),
   };
 
   return (
@@ -22,7 +27,7 @@ const Navgit = () => {
         {/* Home link */}
         <li>
           <Link to="/" className="text-secondary text-lg hover:underline">
-            Home
+            {t("nav.home")}
           </Link>
         </li>
         {/* Add separator after Home */}

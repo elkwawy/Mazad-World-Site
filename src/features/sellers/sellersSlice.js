@@ -12,6 +12,20 @@ export const fetchSellers = createAsyncThunk(
         error?.response?.data?.message || "Sellers not found!";
       return rejectWithValue(errorMessage);
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the sellers are already loaded; pass
+    // { force: true } to refresh on demand.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { status } = getState().sellers;
+      return (
+        status !== "loading" &&
+        status !== "succeeded" &&
+        status !== "fulfilled"
+      );
+    },
   }
 );
 

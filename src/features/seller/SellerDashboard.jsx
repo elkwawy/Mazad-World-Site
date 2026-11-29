@@ -11,6 +11,7 @@ import {
   resetCreateStatus,
 } from "./sellerSlice";
 import useSellerAuth from "./useSellerAuth";
+import useLocalization from "@/hooks/useLocalization";
 import PageLoader from "@/components/PageLoader";
 import { formatPrice, formatDate } from "@/utils/formatters";
 
@@ -20,6 +21,7 @@ import { formatPrice, formatDate } from "@/utils/formatters";
 // see their status and cannot create yet — the backend answers
 // 403 on create until approval.
 const SellerDashboard = () => {
+  const { t } = useLocalization();
   const dispatch = useDispatch();
   const { isSellerAuthenticated, handleSellerLogout } = useSellerAuth();
   const { seller, sellerStatus, auctions, orders } = useSelector(
@@ -38,6 +40,10 @@ const SellerDashboard = () => {
   });
   const [images, setImages] = useState([]);
   const [formError, setFormError] = useState("");
+  // Round-2 fix: clearing `images` does not clear an uncontrolled
+  // file input — it keeps showing the old file name. Bumping this
+  // key remounts the input so it is empty again after a success.
+  const [fileInputKey, setFileInputKey] = useState(0);
 
   useEffect(() => {
     if (!isSellerAuthenticated) return;
@@ -49,15 +55,15 @@ const SellerDashboard = () => {
   if (!isSellerAuthenticated) {
     return (
       <div className="containerAK py-16 min-h-[60vh] text-center">
-        <h1 className="text-3xl font-bold mb-4">Seller Dashboard</h1>
+        <h1 className="text-3xl font-bold mb-4">{t("seller.dashboard")}</h1>
         <p className="text-gray-600 mb-6">
-          Please sign in with your seller account.
+          {t("seller.signInWithSeller")}
         </p>
         <Link
           to="/seller/login"
           className="bg-secondary text-white px-6 py-2 rounded-full hover:bg-secondary/90"
         >
-          Seller Sign In
+          {t("seller.sellerSignIn")}
         </Link>
       </div>
     );
@@ -71,12 +77,37 @@ const SellerDashboard = () => {
     }
   })();
   const currentSeller = seller || storedSeller;
+  // Backend status codes mapped to translated labels.
+  const sellerStatusKey = {
+    pending: "seller.statusPending",
+    approved: "seller.statusApproved",
+    rejected: "seller.statusRejected",
+    suspended: "seller.statusSuspended",
+  }[currentSeller?.status];
+  const auctionStatusLabel = (s) =>
+    ({
+      active: "auctionDetail.statusActive",
+      ended: "auctionDetail.statusEnded",
+      upcoming: "auctionDetail.statusUpcoming",
+      draft: "auctionDetail.statusDraft",
+      awaiting_payment: "auctionDetail.statusAwaitingPayment",
+      completed: "auctionDetail.statusCompleted",
+      cancelled: "auctionDetail.statusCancelled",
+    })[s];
+  const orderStatusLabel = (s) =>
+    ({
+      pending_payment: "account.orderPendingPayment",
+      paid: "account.orderPaid",
+      expired: "account.orderExpired",
+      cancelled: "account.orderCancelled",
+      completed: "account.orderCompleted",
+    })[s];
 
   const submitAuction = async (e) => {
     e.preventDefault();
     setFormError("");
     if (images.length === 0) {
-      setFormError("Please add at least one image.");
+      setFormError(t("seller.addImageError"));
       return;
     }
     const data = new FormData();
@@ -102,6 +133,7 @@ const SellerDashboard = () => {
         anti_sniping_enabled: true,
       });
       setImages([]);
+      setFileInputKey((k) => k + 1);
       dispatch(resetCreateStatus());
     }
   };
@@ -111,12 +143,12 @@ const SellerDashboard = () => {
   return (
     <div className="containerAK py-7 min-h-screen">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
-        <h1 className="text-4xl font-bold">Seller Dashboard</h1>
+        <h1 className="text-4xl font-bold">{t("seller.dashboard")}</h1>
         <button
           onClick={handleSellerLogout}
           className="bg-sec-color text-white px-4 py-2 rounded-md"
         >
-          Logout
+          {t("seller.logout")}
         </button>
       </div>
 
@@ -135,12 +167,12 @@ const SellerDashboard = () => {
             }`}
           >
             <p className="font-semibold">
-              {currentSeller.business_name || currentSeller.name} — status:{" "}
-              <span className="capitalize">{currentSeller.status}</span>
+              {currentSeller.business_name || currentSeller.name} — {t("seller.statusLabel")}{" "}
+              <span>{sellerStatusKey ? t(sellerStatusKey) : currentSeller.status}</span>
             </p>
           </div>
         ) : (
-          <PageLoader text="Loading seller dashboard…" />
+          <PageLoader text={t("seller.loadingDashboard")} />
         )
       ) : currentSeller ? (
         <div
@@ -151,23 +183,22 @@ const SellerDashboard = () => {
           }`}
         >
           <p className="font-semibold">
-            {currentSeller.business_name || currentSeller.name} — status:{" "}
-            <span className="capitalize">{currentSeller.status}</span>
+            {currentSeller.business_name || currentSeller.name} — {t("seller.statusLabel")}{" "}
+            <span>{sellerStatusKey ? t(sellerStatusKey) : currentSeller.status}</span>
           </p>
           {currentSeller.status === "pending" ? (
             <p className="text-sm text-gray-700 mt-1">
-              Your account is pending admin approval. You can view your
-              profile and auctions, but you cannot create auctions yet.
+              {t("seller.pendingNote")}
             </p>
           ) : currentSeller.status === "approved" ? (
             <p className="text-sm text-gray-700 mt-1">
-              Your account is approved. New auctions are created as drafts
-              and go live after an admin approves them.
+              {t("seller.approvedNote")}
             </p>
           ) : (
             <p className="text-sm text-gray-700 mt-1">
-              Your account is {currentSeller.status}. Please contact the
-              platform administration.
+              {t("seller.otherStatusNote", {
+                status: sellerStatusKey ? t(sellerStatusKey) : currentSeller.status,
+              })}
             </p>
           )}
         </div>
@@ -175,10 +206,10 @@ const SellerDashboard = () => {
 
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="bg-white border rounded-lg shadow p-6">
-          <h2 className="text-xl font-semibold mb-4">Create Auction (Draft)</h2>
+          <h2 className="text-xl font-semibold mb-4">{t("seller.createAuctionDraft")}</h2>
           {currentSeller?.status !== "approved" ? (
             <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded p-3">
-              Auction creation is available once your account is approved.
+              {t("seller.creationLocked")}
             </p>
           ) : (
             <form onSubmit={submitAuction} className="flex flex-col gap-3">
@@ -186,16 +217,16 @@ const SellerDashboard = () => {
                 type="text"
                 value={form.title}
                 onChange={(e) => update("title", e.target.value)}
-                placeholder="Title"
-                aria-label="Auction title"
+                placeholder={t("seller.titlePlaceholder")}
+                aria-label={t("seller.titlePlaceholder")}
                 className="inputD"
                 required
               />
               <textarea
                 value={form.description}
                 onChange={(e) => update("description", e.target.value)}
-                placeholder="Description"
-                aria-label="Auction description"
+                placeholder={t("seller.descriptionPlaceholder")}
+                aria-label={t("seller.descriptionPlaceholder")}
                 className="inputD h-auto min-h-[80px] py-2"
                 required
               />
@@ -205,8 +236,8 @@ const SellerDashboard = () => {
                   min="0"
                   value={form.starting_price}
                   onChange={(e) => update("starting_price", e.target.value)}
-                  placeholder="Starting price"
-                  aria-label="Starting price"
+                  placeholder={t("seller.startingPricePlaceholder")}
+                  aria-label={t("seller.startingPricePlaceholder")}
                   className="inputD"
                   required
                 />
@@ -215,19 +246,19 @@ const SellerDashboard = () => {
                   min="0"
                   value={form.reserve_price}
                   onChange={(e) => update("reserve_price", e.target.value)}
-                  placeholder="Reserve price (optional)"
-                  aria-label="Reserve price"
+                  placeholder={t("seller.reservePricePlaceholder")}
+                  aria-label={t("seller.reservePricePlaceholder")}
                   className="inputD"
                 />
               </div>
               <select
                 value={form.category_id}
                 onChange={(e) => update("category_id", e.target.value)}
-                aria-label="Category"
+                aria-label={t("seller.selectCategory")}
                 className="inputD"
                 required
               >
-                <option value="">Select category</option>
+                <option value="">{t("seller.selectCategory")}</option>
                 {(categories ?? []).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -236,23 +267,23 @@ const SellerDashboard = () => {
               </select>
               <div className="grid grid-cols-2 gap-3">
                 <label className="text-sm text-gray-700">
-                  Start time
+                  {t("seller.startTimeLabel")}
                   <input
                     type="datetime-local"
                     value={form.start_time}
                     onChange={(e) => update("start_time", e.target.value)}
-                    aria-label="Start time"
+                    aria-label={t("seller.startTimeLabel")}
                     className="inputD mt-1"
                     required
                   />
                 </label>
                 <label className="text-sm text-gray-700">
-                  End time
+                  {t("seller.endTimeLabel")}
                   <input
                     type="datetime-local"
                     value={form.end_time}
                     onChange={(e) => update("end_time", e.target.value)}
-                    aria-label="End time"
+                    aria-label={t("seller.endTimeLabel")}
                     className="inputD mt-1"
                     required
                   />
@@ -266,16 +297,17 @@ const SellerDashboard = () => {
                     update("anti_sniping_enabled", e.target.checked)
                   }
                 />
-                Enable anti-sniping
+                {t("seller.enableAntiSniping")}
               </label>
               <label className="text-sm text-gray-700">
-                Images (at least one)
+                {t("seller.imagesLabel")}
                 <input
                   type="file"
+                  key={fileInputKey}
                   accept="image/*"
                   multiple
                   onChange={(e) => setImages(Array.from(e.target.files || []))}
-                  aria-label="Auction images"
+                  aria-label={t("seller.imagesLabel")}
                   className="inputD mt-1 h-auto py-2"
                 />
               </label>
@@ -286,7 +318,7 @@ const SellerDashboard = () => {
                 type="submit"
                 className="bg-secondary text-white py-2 rounded-md hover:bg-secondary/90"
               >
-                Create draft auction
+                {t("seller.createDraft")}
               </button>
             </form>
           )}
@@ -294,9 +326,9 @@ const SellerDashboard = () => {
 
         <div className="space-y-6">
           <div className="bg-white border rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold mb-4">My Auctions</h2>
+            <h2 className="text-xl font-semibold mb-4">{t("seller.myAuctions")}</h2>
             {(auctions ?? []).length === 0 ? (
-              <p className="text-gray-500 text-sm">No auctions yet.</p>
+              <p className="text-gray-500 text-sm">{t("seller.noAuctionsYet")}</p>
             ) : (
               <ul className="space-y-3">
                 {(auctions ?? []).map((a) => (
@@ -312,12 +344,13 @@ const SellerDashboard = () => {
                         {a.title}
                       </Link>
                       <p className="text-sm text-gray-600">
-                        {formatPrice(a.starting_price)} · {a.status} ·{" "}
+                        {formatPrice(a.starting_price)} ·{" "}
+                        {auctionStatusLabel(a.status) ? t(auctionStatusLabel(a.status)) : a.status} ·{" "}
                         {formatDate(a.end_time)}
                       </p>
                     </div>
-                    <span className="text-sm bg-gray-100 px-2 py-1 rounded-full capitalize">
-                      {a.status}
+                    <span className="text-sm bg-gray-100 px-2 py-1 rounded-full">
+                      {auctionStatusLabel(a.status) ? t(auctionStatusLabel(a.status)) : a.status}
                     </span>
                   </li>
                 ))}
@@ -326,18 +359,19 @@ const SellerDashboard = () => {
           </div>
 
           <div className="bg-white border rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold mb-4">My Orders</h2>
+            <h2 className="text-xl font-semibold mb-4">{t("seller.myOrders")}</h2>
             {(orders ?? []).length === 0 ? (
-              <p className="text-gray-500 text-sm">No orders yet.</p>
+              <p className="text-gray-500 text-sm">{t("seller.noOrdersYet")}</p>
             ) : (
               <ul className="space-y-3">
                 {(orders ?? []).map((o) => (
                   <li key={o.id} className="border-b pb-2">
                     <p className="font-medium">
-                      {o.auction?.title || `Auction #${o.auction_id}`}
+                      {o.auction?.title || t("account.auctionHash", { id: o.auction_id })}
                     </p>
                     <p className="text-sm text-gray-600">
-                      {formatPrice(o.amount)} · {o.status}
+                      {formatPrice(o.amount)} ·{" "}
+                      {orderStatusLabel(o.status) ? t(orderStatusLabel(o.status)) : o.status}
                     </p>
                   </li>
                 ))}

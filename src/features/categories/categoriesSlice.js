@@ -12,6 +12,21 @@ export const fetchCategories = createAsyncThunk(
         error?.response?.data?.message || "Category not found!";
       return rejectWithValue(errorMessage);
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): every home visit
+    // re-fetched this even though the data was just loaded.
+    // Skip while a load is in flight or the data is already
+    // loaded; pass { force: true } to refresh on demand.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { status } = getState().categories;
+      return (
+        status !== "loading" &&
+        status !== "succeeded" &&
+        status !== "fulfilled"
+      );
+    },
   }
 );
 

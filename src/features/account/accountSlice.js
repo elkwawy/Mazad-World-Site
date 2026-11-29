@@ -1,6 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "@/hooks/axiosInstance";
 import { showToast } from "@/utils/showToast";
+import i18n from "@/languages/i18n";
+import { auctionNow } from "@/features/auctions/auctionsSlice";
 
 // The authenticated client's own data: profile, bids, orders,
 // watchlist, notifications, auto-bids and price alerts.
@@ -23,6 +25,21 @@ export const fetchMyProfile = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(errMessage(error, "Profile not found!"));
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the profile is already loaded; pass
+    // { force: true } to refresh on demand. Profile updates
+    // write into the store directly, so no refetch is needed.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { profileStatus } = getState().account;
+      return (
+        profileStatus !== "loading" &&
+        profileStatus !== "succeeded" &&
+        profileStatus !== "fulfilled"
+      );
+    },
   }
 );
 
@@ -47,6 +64,22 @@ export const fetchMyBids = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(errMessage(error, "My bids not found!"));
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the bids are already loaded; pass
+    // { force: true } to refresh on demand. A newly placed bid
+    // resets myBidsStatus to "idle" (see the auctionNow case
+    // below), so the next visit still refetches.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { myBidsStatus } = getState().account;
+      return (
+        myBidsStatus !== "loading" &&
+        myBidsStatus !== "succeeded" &&
+        myBidsStatus !== "fulfilled"
+      );
+    },
   }
 );
 
@@ -170,6 +203,21 @@ export const fetchAutoBids = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(errMessage(error, "Auto-bids not found!"));
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the auto-bids are already loaded; pass
+    // { force: true } to refresh on demand. Set/cancel update
+    // the store directly, so no refetch is needed.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { autoBidsStatus } = getState().account;
+      return (
+        autoBidsStatus !== "loading" &&
+        autoBidsStatus !== "succeeded" &&
+        autoBidsStatus !== "fulfilled"
+      );
+    },
   }
 );
 
@@ -211,6 +259,21 @@ export const fetchPriceAlerts = createAsyncThunk(
         errMessage(error, "Price alerts not found!")
       );
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the alerts are already loaded; pass
+    // { force: true } to refresh on demand. Create/delete update
+    // the store directly, so no refetch is needed.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { priceAlertsStatus } = getState().account;
+      return (
+        priceAlertsStatus !== "loading" &&
+        priceAlertsStatus !== "succeeded" &&
+        priceAlertsStatus !== "fulfilled"
+      );
+    },
   }
 );
 
@@ -277,7 +340,7 @@ const accountSlice = createSlice({
       })
       .addCase(updateMyProfile.fulfilled, (state, action) => {
         if (action.payload) state.profile = action.payload;
-        showToast("success", "Profile updated successfully!");
+        showToast("success", i18n.t("toasts.profileUpdated"));
       })
       .addCase(updateMyProfile.rejected, (state, action) => {
         showToast("error", action.payload);
@@ -293,6 +356,12 @@ const accountSlice = createSlice({
         state.myBidsStatus = "failed";
         state.error = action.payload;
       })
+      // Round-2 fix: a bid was just placed, so the cached My Bids
+      // list is stale — reset its status so the next visit
+      // refetches instead of hitting fetchMyBids' skip condition.
+      .addCase(auctionNow.fulfilled, (state) => {
+        state.myBidsStatus = "idle";
+      })
       .addCase(fetchMyOrders.pending, (state) => {
         state.myOrdersStatus = "loading";
       })
@@ -305,7 +374,7 @@ const accountSlice = createSlice({
         state.error = action.payload;
       })
       .addCase(confirmOrderPayment.fulfilled, (state, action) => {
-        showToast("success", "Payment confirmation submitted!");
+        showToast("success", i18n.t("toasts.paymentConfirmed"));
         if (action.payload) {
           state.myOrders = (state.myOrders ?? []).map((o) =>
             o.id === action.payload.id ? action.payload : o
@@ -327,7 +396,7 @@ const accountSlice = createSlice({
         state.error = action.payload;
       })
       .addCase(addToWatchlist.fulfilled, (state, action) => {
-        showToast("success", "Added to watchlist!");
+        showToast("success", i18n.t("toasts.addedWatchlist"));
         // The list itself is refreshed by the page; keep the
         // flag update (via auctions/setWatchFlag) as the source.
         state.watchlist = state.watchlist ?? [];
@@ -337,7 +406,7 @@ const accountSlice = createSlice({
         showToast("error", action.payload);
       })
       .addCase(removeFromWatchlist.fulfilled, (state, action) => {
-        showToast("success", "Removed from watchlist!");
+        showToast("success", i18n.t("toasts.removedWatchlist"));
         state.watchlist = (state.watchlist ?? []).filter(
           (a) => a.id !== Number(action.payload)
         );
@@ -381,7 +450,7 @@ const accountSlice = createSlice({
         state.error = action.payload;
       })
       .addCase(setAutoBid.fulfilled, (state, action) => {
-        showToast("success", "Auto-bid saved!");
+        showToast("success", i18n.t("toasts.autoBidSaved"));
         if (action.payload) {
           const rest = (state.autoBids ?? []).filter(
             (a) => a.auction_id !== action.payload.auction_id
@@ -393,7 +462,7 @@ const accountSlice = createSlice({
         showToast("error", action.payload);
       })
       .addCase(cancelAutoBid.fulfilled, (state, action) => {
-        showToast("success", "Auto-bid cancelled!");
+        showToast("success", i18n.t("toasts.autoBidCancelled"));
         state.autoBids = (state.autoBids ?? []).filter(
           (a) => a.auction_id !== Number(action.payload)
         );
@@ -413,7 +482,7 @@ const accountSlice = createSlice({
         state.error = action.payload;
       })
       .addCase(createPriceAlert.fulfilled, (state, action) => {
-        showToast("success", "Price alert created!");
+        showToast("success", i18n.t("toasts.priceAlertCreated"));
         if (action.payload) {
           state.priceAlerts = [action.payload, ...(state.priceAlerts ?? [])];
         }
@@ -422,7 +491,7 @@ const accountSlice = createSlice({
         showToast("error", action.payload);
       })
       .addCase(deletePriceAlert.fulfilled, (state, action) => {
-        showToast("success", "Price alert deleted!");
+        showToast("success", i18n.t("toasts.priceAlertDeleted"));
         state.priceAlerts = (state.priceAlerts ?? []).filter(
           (a) => a.id !== action.payload
         );

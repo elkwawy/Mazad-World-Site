@@ -6,6 +6,7 @@ import Navgit from "../components/Navgit";
 import InputForm from "@/components/helpers/InputForm";
 import PasswordForm from "@/components/helpers/PasswordForm";
 import ButtonForm from "@/components/helpers/ButtonForm";
+import useLocalization from "@/hooks/useLocalization";
 
 // Reset password for clients: POST /site/reset-password with
 // { token, email, password, password_confirmation }. The token
@@ -13,6 +14,7 @@ import ButtonForm from "@/components/helpers/ButtonForm";
 // masked (password-type) field — it is never displayed in plain
 // text on the page, the same rule the dashboard uses.
 function ResetPassword() {
+  const { t } = useLocalization();
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token") || "";
   const emailParam = searchParams.get("email") || "";
@@ -26,16 +28,16 @@ function ResetPassword() {
       password_confirmation: "",
     },
     validationSchema: Yup.object({
-      token: Yup.string().required("Reset token is required"),
+      token: Yup.string().required(t("validation.tokenRequired")),
       email: Yup.string()
-        .email("Invalid email address")
-        .required("Email is Required"),
+        .email(t("validation.emailInvalid"))
+        .required(t("validation.emailRequired")),
       password: Yup.string()
-        .min(8, "Must be at least 8 characters")
-        .required("Password is required"),
+        .min(8, t("validation.passwordMin"))
+        .required(t("validation.passwordRequired")),
       password_confirmation: Yup.string()
-        .oneOf([Yup.ref("password"), null], "Passwords must match")
-        .required("Confirm password is required"),
+        .oneOf([Yup.ref("password"), null], t("validation.passwordsMustMatch"))
+        .required(t("validation.confirmPasswordRequired")),
     }),
     onSubmit: async (values) => {
       await handleResetPassword(values);
@@ -48,39 +50,39 @@ function ResetPassword() {
       <div className="max-w-3xl mx-auto flex items-center justify-center mt-2 mb-9">
         <div className="w-[90%] sm:w-[70%] rounded-lg border border-gray-200 shadow-2xl p-6">
           <h1 className="text-xl font-semibold text-center mb-2">
-            Reset Password
+            {t("auth.resetPassword")}
           </h1>
           <p className="text-gray-600 text-center text-sm mb-6">
-            Choose a new password for your account.
+            {t("auth.resetPasswordHint")}
           </p>
           <form
             className="flex flex-col justify-center items-center gap-3"
             onSubmit={formik.handleSubmit}
           >
             <InputForm
-              labelName="Reset token"
+              labelName={t("auth.resetToken")}
               type="password"
               name="token"
               value={formik.values.token}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               condition={formik.errors.token && formik.touched.token}
-              placeholder="Reset token from your email link"
+              placeholder={t("auth.resetTokenPlaceholder")}
               errorMessage={formik.errors.token}
             />
             <InputForm
-              labelName="Email"
+              labelName={t("auth.email")}
               type="text"
               name="email"
               value={formik.values.email}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               condition={formik.errors.email && formik.touched.email}
-              placeholder="Enter your email"
+              placeholder={t("auth.emailPlaceholder")}
               errorMessage={formik.errors.email}
             />
             <PasswordForm
-              labelName="New Password"
+              labelName={t("auth.newPassword")}
               type="password"
               name="password"
               value={formik.values.password}
@@ -91,7 +93,7 @@ function ResetPassword() {
               PasswordLight={formik.values.password.length}
             />
             <PasswordForm
-              labelName="Confirm New Password"
+              labelName={t("auth.confirmNewPassword")}
               type="password"
               name="password_confirmation"
               value={formik.values.password_confirmation}
@@ -104,7 +106,7 @@ function ResetPassword() {
               errorMessage={formik.errors.password_confirmation}
               PasswordLight={formik.values.password_confirmation.length}
             />
-            <ButtonForm title="Reset Password" loading={loading} type="submit" />
+            <ButtonForm title={t("auth.resetPassword")} loading={loading} type="submit" />
           </form>
         </div>
       </div>

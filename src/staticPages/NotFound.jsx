@@ -1,6 +1,8 @@
 import error from "../assets/Imgs/NotFound.png";
 import { Link, useNavigate } from "react-router-dom";
+import useLocalization from "@/hooks/useLocalization";
 function NotFound() {
+  const { t } = useLocalization();
   const navigate = useNavigate();
 
   return (
@@ -14,13 +16,11 @@ function NotFound() {
         <div className="flex justify-start items-stretch flex-col gap-4">
           {/*  Not Found النص الخاصه ب صفحة ال  */}
           <p className="[font-family:'Public_Sans',sans-serif] max-sm:text-2xl  text-4xl font-semibold text-center text-[#191c1f] ">
-            404, Page not found
+            {t("misc.notFoundTitle")}
           </p>
           {/*  Not Found الرساله الخاصه ب صفحة ال  */}
           <p className="[font-family:'Public_Sans',sans-serif] text-base px-4 font-normal text-center leading-6 text-[#475156] max-w-[538px] self-center grow-0 shrink-0 basis-auto box-border m-0 p-0">
-            Something went wrong. It&apos;s look that your requested could not
-            be found. It&apos;s look like the link is broken or the page is
-            removed.
+            {t("misc.notFoundText")}
           </p>
           <div className="flex justify-center items-center gap-3 ">
             {/*  الزر المسؤول عن رجوع خطوه للخلف */}
@@ -28,12 +28,12 @@ function NotFound() {
               className="bg-main-color text-white rounded py-3 px-6 border"
               onClick={() => navigate(-1)}
             >
-              go back
+              {t("misc.goBack")}
             </button>
             {/*  الزر المسؤول عن الرجوع للصفحة الرئيسية*/}
             <button className="py-3 px-6  rounded border">
               {" "}
-              <Link to="/">go home </Link>
+              <Link to="/">{t("misc.goHome")}</Link>
             </button>
           </div>
         </div>

@@ -4,11 +4,13 @@ import { fetchCategories } from "@/features/categories/categoriesSlice";
 import { fetchAuctions } from "@/features/auctions/auctionsSlice";
 import { fetchSellers } from "@/features/sellers/sellersSlice";
 import Skeleton from "react-loading-skeleton";
+import useLocalization from "@/hooks/useLocalization";
 
 // The "Customers" card was removed with the customersSlice: the
 // Customer entity was deleted on the backend (migration 000021)
 // and GET v1/customers returns 404, so the count was always 0.
 const StatusAboutUs = () => {
+  const { t } = useLocalization();
   const dispatch = useDispatch();
   const { auctions, status: statusAuctions } = useSelector(
     (state) => state.auctions
@@ -28,17 +30,17 @@ const StatusAboutUs = () => {
 
   const stats = [
     {
-      label: "Auctions",
+      label: t("links.auctions"),
       count: (auctions ?? []).length,
       status: statusAuctions,
     },
     {
-      label: "Categories",
+      label: t("links.categories"),
       count: (categories ?? []).length,
       status: statusCategories,
     },
     {
-      label: "Sellers",
+      label: t("misc.sellers"),
       count: (sellers ?? []).length,
       status: statusSellers,
     },

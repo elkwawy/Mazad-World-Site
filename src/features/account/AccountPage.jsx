@@ -14,6 +14,7 @@ import { fetchMyBids, fetchMyOrders } from "./accountSlice";
 import RequireLogin from "./RequireLogin";
 import PageLoader from "@/components/PageLoader";
 import useAuthHook from "@/features/auth/hooks/useAuthHook";
+import useLocalization from "@/hooks/useLocalization";
 import { formatPrice, formatDate } from "@/utils/formatters";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -24,6 +25,7 @@ import ButtonForm from "@/components/helpers/ButtonForm";
 // email is the login identity and cannot be changed here),
 // plus the client's auto-bids and price alerts.
 const AccountPage = () => {
+  const { t } = useLocalization();
   const { isAuthenticated, user } = useAuthHook();
   const dispatch = useDispatch();
   const { profile, profileStatus, autoBids, priceAlerts } = useSelector(
@@ -49,14 +51,14 @@ const AccountPage = () => {
     enableReinitialize: true,
     initialValues: { name: profile?.name || user?.name || "" },
     validationSchema: Yup.object({
-      name: Yup.string().required("Name is required"),
+      name: Yup.string().required(t("validation.nameRequired")),
     }),
     onSubmit: async (values) => {
       await dispatch(updateMyProfile(values));
     },
   });
 
-  if (!isAuthenticated) return <RequireLogin title="My Account" />;
+  if (!isAuthenticated) return <RequireLogin title={t("account.myAccount")} />;
 
   const createAlert = async (e) => {
     e.preventDefault();
@@ -72,20 +74,20 @@ const AccountPage = () => {
 
   return (
     <div className="containerAK py-7 min-h-screen">
-      <h1 className="text-4xl font-bold text-center mb-7">My Account</h1>
+      <h1 className="text-4xl font-bold text-center mb-7">{t("account.myAccount")}</h1>
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="bg-white border rounded-lg shadow p-6">
-          <h2 className="text-xl font-semibold mb-4">Profile</h2>
+          <h2 className="text-xl font-semibold mb-4">{t("account.profile")}</h2>
           {profileStatus === "loading" || profileStatus === "idle" ? (
-            <PageLoader text="Loading your profile…" />
+            <PageLoader text={t("account.loadingProfile")} />
           ) : (
             <form
               onSubmit={formik.handleSubmit}
               className="flex flex-col gap-3"
             >
               <InputForm
-                labelName="Name"
+                labelName={t("auth.name")}
                 type="text"
                 name="name"
                 value={formik.values.name}
@@ -93,31 +95,31 @@ const AccountPage = () => {
                 onBlur={formik.handleBlur}
                 condition={formik.errors.name && formik.touched.name}
                 errorMessage={formik.errors.name}
-                placeholder="Your name"
+                placeholder={t("account.namePlaceholder")}
               />
               <p className="text-sm text-gray-600">
-                Email: <span className="font-medium">{profile?.email || user?.email}</span>
+                {t("account.emailLabel")} <span className="font-medium">{profile?.email || user?.email}</span>
               </p>
               <p className="text-sm text-gray-600">
-                Account:{" "}
+                {t("account.accountLabel")}{" "}
                 {profile?.is_verified ?? user?.is_verified ? (
-                  <span className="text-green-600 font-medium">Verified</span>
+                  <span className="text-green-600 font-medium">{t("account.verified")}</span>
                 ) : (
                   <span className="text-amber-600 font-medium">
-                    Not verified —{" "}
+                    {t("account.notVerified")}{" "}
                     <Link
                       to={`/verify-otp?email=${encodeURIComponent(profile?.email || user?.email || "")}`}
                       className="underline"
                     >
-                      verify now
+                      {t("account.verifyNow")}
                     </Link>
                   </span>
                 )}
               </p>
               <p className="text-sm text-gray-600">
-                Member since: {formatDate(profile?.created_at)}
+                {t("account.memberSince")} {formatDate(profile?.created_at)}
               </p>
-              <ButtonForm title="Save" type="submit" />
+              <ButtonForm title={t("account.save")} type="submit" />
             </form>
           )}
           <div className="mt-6 flex flex-wrap gap-3">
@@ -125,34 +127,34 @@ const AccountPage = () => {
               to="/my-bids"
               className="bg-secondary/10 text-secondary px-4 py-2 rounded-full text-sm hover:bg-secondary hover:text-white transition-colors"
             >
-              My Bids
+              {t("account.myBids")}
             </Link>
             <Link
               to="/my-orders"
               className="bg-secondary/10 text-secondary px-4 py-2 rounded-full text-sm hover:bg-secondary hover:text-white transition-colors"
             >
-              My Orders
+              {t("account.myOrders")}
             </Link>
             <Link
               to="/watchlist"
               className="bg-secondary/10 text-secondary px-4 py-2 rounded-full text-sm hover:bg-secondary hover:text-white transition-colors"
             >
-              Watchlist
+              {t("account.myWatchlist")}
             </Link>
             <Link
               to="/notifications"
               className="bg-secondary/10 text-secondary px-4 py-2 rounded-full text-sm hover:bg-secondary hover:text-white transition-colors"
             >
-              Notifications
+              {t("account.notifications")}
             </Link>
           </div>
         </div>
 
         <div className="bg-white border rounded-lg shadow p-6">
-          <h2 className="text-xl font-semibold mb-4">My Auto-bids</h2>
+          <h2 className="text-xl font-semibold mb-4">{t("account.myAutoBids")}</h2>
           {(autoBids ?? []).length === 0 ? (
             <p className="text-gray-500 text-sm">
-              No auto-bids yet. Set one from an active auction page.
+              {t("account.noAutoBids")}
             </p>
           ) : (
             <ul className="space-y-3">
@@ -166,17 +168,17 @@ const AccountPage = () => {
                       to={`/auction/${bid.auction_id}`}
                       className="font-medium hover:underline"
                     >
-                      {bid.auction?.title || `Auction #${bid.auction_id}`}
+                      {bid.auction?.title || t("account.auctionHash", { id: bid.auction_id })}
                     </Link>
                     <p className="text-sm text-gray-600">
-                      Max: {formatPrice(bid.max_amount)}
+                      {t("account.maxLabel")} {formatPrice(bid.max_amount)}
                     </p>
                   </div>
                   <button
                     onClick={() => dispatch(cancelAutoBid(bid.auction_id))}
                     className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded-full hover:bg-red-200"
                   >
-                    Cancel
+                    {t("account.cancel")}
                   </button>
                 </li>
               ))}
@@ -186,17 +188,17 @@ const AccountPage = () => {
       </div>
 
       <div className="bg-white border rounded-lg shadow p-6 mt-6">
-        <h2 className="text-xl font-semibold mb-4">My Price Alerts</h2>
+        <h2 className="text-xl font-semibold mb-4">{t("account.myPriceAlerts")}</h2>
         <form onSubmit={createAlert} className="grid md:grid-cols-4 gap-3 mb-5">
           <select
             value={alertForm.category_id}
             onChange={(e) =>
               setAlertForm((p) => ({ ...p, category_id: e.target.value }))
             }
-            aria-label="Alert category"
+            aria-label={t("account.anyCategory")}
             className="inputD"
           >
-            <option value="">Any category</option>
+            <option value="">{t("account.anyCategory")}</option>
             {(categories ?? []).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -209,8 +211,8 @@ const AccountPage = () => {
             onChange={(e) =>
               setAlertForm((p) => ({ ...p, keyword: e.target.value }))
             }
-            placeholder="Keyword (optional)"
-            aria-label="Alert keyword"
+            placeholder={t("account.keywordPlaceholder")}
+            aria-label={t("account.keywordPlaceholder")}
             className="inputD"
           />
           <input
@@ -220,8 +222,8 @@ const AccountPage = () => {
             onChange={(e) =>
               setAlertForm((p) => ({ ...p, max_price: e.target.value }))
             }
-            placeholder="Max price"
-            aria-label="Alert maximum price"
+            placeholder={t("account.maxPricePlaceholder")}
+            aria-label={t("account.maxPricePlaceholder")}
             className="inputD"
             required
           />
@@ -229,11 +231,11 @@ const AccountPage = () => {
             type="submit"
             className="bg-secondary text-white rounded-md hover:bg-secondary/90"
           >
-            Create alert
+            {t("account.createAlert")}
           </button>
         </form>
         {(priceAlerts ?? []).length === 0 ? (
-          <p className="text-gray-500 text-sm">No price alerts yet.</p>
+          <p className="text-gray-500 text-sm">{t("account.noPriceAlerts")}</p>
         ) : (
           <ul className="space-y-3">
             {(priceAlerts ?? []).map((alert) => (
@@ -243,17 +245,17 @@ const AccountPage = () => {
               >
                 <div>
                   <p className="font-medium">
-                    {alert.category?.name || alert.keyword || "Any auction"}
+                    {alert.category?.name || alert.keyword || t("account.anyAuction")}
                   </p>
                   <p className="text-sm text-gray-600">
-                    Below {formatPrice(alert.max_price)}
+                    {t("account.below")} {formatPrice(alert.max_price)}
                   </p>
                 </div>
                 <button
                   onClick={() => dispatch(deletePriceAlert(alert.id))}
                   className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded-full hover:bg-red-200"
                 >
-                  Delete
+                  {t("account.delete")}
                 </button>
               </li>
             ))}

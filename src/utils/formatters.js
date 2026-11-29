@@ -1,3 +1,5 @@
+import i18n from "../languages/i18n";
+
 export const formatPrice = (price) => {
   const value = Number(price);
   if (Number.isNaN(value)) return "$0.00";
@@ -23,7 +25,9 @@ export const formatDate = (date) => {
   if (!date) return "";
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime())) return "";
-  return parsed.toLocaleDateString("en-US", {
+  const locale =
+    i18n.language === "ar" ? "ar-EG" : i18n.language === "de" ? "de-DE" : "en-US";
+  return parsed.toLocaleDateString(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",

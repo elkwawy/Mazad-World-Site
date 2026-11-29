@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useFormik } from "formik";
 import * as Yup from "yup";
+import useLocalization from "@/hooks/useLocalization";
 import InputForm from "@/components/helpers/InputForm";
 import { auctionNow } from "@/features/auctions/auctionsSlice";
 import { formatPrice, effectivePrice } from "@/utils/formatters";
@@ -13,6 +14,7 @@ import { formatPrice, effectivePrice } from "@/utils/formatters";
 // None of that exists in the new flow: payment happens only after
 // winning, from the orders page.
 const AuctionModal = ({ isOpen, onClose, id, auctionData }) => {
+  const { t } = useLocalization();
   const dispatch = useDispatch();
   const { bidStatus, bidError } = useSelector((state) => state.auctions);
   const [submitted, setSubmitted] = useState(false);
@@ -23,12 +25,12 @@ const AuctionModal = ({ isOpen, onClose, id, auctionData }) => {
     initialValues: { bidValue: "" },
     validationSchema: Yup.object({
       bidValue: Yup.number()
-        .typeError("Bid value must be a number")
-        .positive("Bid must be a positive number")
-        .required("Bid value is required")
+        .typeError(t("validation.bidNumber"))
+        .positive(t("validation.bidPositive"))
+        .required(t("validation.bidRequired"))
         .test(
           "greater-than-current",
-          "Bid must be greater than the current price",
+          t("validation.bidGreater"),
           (value) => price === null || !value || Number(value) > Number(price)
         ),
     }),
@@ -51,20 +53,20 @@ const AuctionModal = ({ isOpen, onClose, id, auctionData }) => {
       <div className="bg-white w-full max-w-md p-6 rounded-md shadow-lg relative">
         <button
           onClick={onClose}
-          aria-label="Close bidding dialog"
+          aria-label={t("bidModal.closeDialog")}
           className="absolute top-2 right-3 text-gray-500 hover:text-red-600 text-xl"
         >
           ×
         </button>
 
         <h2 className="text-xl font-bold text-gray-800 mb-1 text-center">
-          Place a Bid
+          {t("bidModal.placeBid")}
         </h2>
         <p className="text-center text-gray-600 text-sm mb-4">
           {auctionData?.title}
         </p>
         <p className="text-center text-gray-700 mb-4">
-          Current price:{" "}
+          {t("bidModal.currentPrice")}{" "}
           <span className="font-bold text-green-600">
             {price === null ? "—" : formatPrice(price)}
           </span>
@@ -72,7 +74,7 @@ const AuctionModal = ({ isOpen, onClose, id, auctionData }) => {
 
         <form onSubmit={formik.handleSubmit} className="flex flex-col gap-3">
           <InputForm
-            labelName="Bid Value"
+            labelName={t("bidModal.bidValue")}
             type="number"
             name="bidValue"
             value={formik.values.bidValue}
@@ -80,7 +82,11 @@ const AuctionModal = ({ isOpen, onClose, id, auctionData }) => {
             onBlur={formik.handleBlur}
             condition={formik.touched.bidValue && formik.errors.bidValue}
             errorMessage={formik.errors.bidValue}
-            placeholder={`More than ${price === null ? "the starting price" : formatPrice(price)}`}
+            placeholder={
+              price === null
+                ? t("bidModal.bidPlaceholderStarting")
+                : t("bidModal.bidPlaceholderMore", { price: formatPrice(price) })
+            }
           />
 
           {submitted && bidStatus === "failed" && bidError ? (
@@ -90,8 +96,7 @@ const AuctionModal = ({ isOpen, onClose, id, auctionData }) => {
           ) : null}
 
           <p className="text-xs text-gray-500">
-            Your bid is binding. If you win, you will have 24 hours to
-            confirm payment from your orders page.
+            {t("bidModal.bidBinding")}
           </p>
 
           <button
@@ -99,7 +104,7 @@ const AuctionModal = ({ isOpen, onClose, id, auctionData }) => {
             className="bg-primary text-white py-2 rounded-md hover:bg-secondary transition disabled:opacity-50"
             disabled={bidStatus === "loading"}
           >
-            {bidStatus === "loading" ? "Placing bid..." : "Place Bid"}
+            {bidStatus === "loading" ? t("bidModal.placingBid") : t("bidModal.placeBidBtn")}
           </button>
         </form>
       </div>

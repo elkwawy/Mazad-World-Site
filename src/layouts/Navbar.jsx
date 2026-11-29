@@ -30,11 +30,11 @@ const Navbar = () => {
   ];
 
   const accountLinks = [
-    { name: "My Account", to: "/account" },
-    { name: "My Bids", to: "/my-bids" },
-    { name: "My Orders", to: "/my-orders" },
-    { name: "Watchlist", to: "/watchlist" },
-    { name: "Notifications", to: "/notifications" },
+    { name: t("nav.myAccount"), to: "/account" },
+    { name: t("nav.myBids"), to: "/my-bids" },
+    { name: t("nav.myOrders"), to: "/my-orders" },
+    { name: t("nav.watchlist"), to: "/watchlist" },
+    { name: t("nav.notifications"), to: "/notifications" },
   ];
 
   const { handleLogout, handleLogoutAll, user, isAuthenticated } =
@@ -68,7 +68,7 @@ const Navbar = () => {
         <h3 className="text-white">{user?.name}</h3>
         <span
           className="w-10 h-10 rounded-full bg-sec-color text-white flex items-center justify-center font-bold cursor-pointer"
-          aria-label={`${user?.name || "User"} profile`}
+          aria-label={t("nav.profileOf", { name: user?.name || "User" })}
         >
           {initials}
         </span>
@@ -102,7 +102,7 @@ const Navbar = () => {
             }}
             className="text-gray-600 px-3.5 py-1.5 rounded-md mt-1 text-sm hover:bg-gray-100"
           >
-            Log out from all devices
+            {t("nav.logoutAll")}
           </button>
         </div>
       ) : null}
@@ -123,7 +123,7 @@ const Navbar = () => {
               className="bg-transparent cursor-pointer"
               onChange={(e) => changeLanguage(e.target.value)}
               value={i18n.language}
-              aria-label="Change language"
+              aria-label={t("nav.changeLanguage")}
             >
               <option className="bg-[#1B6392]" value="en">
                 {t("languages.english")}
@@ -141,7 +141,11 @@ const Navbar = () => {
                   <Link
                     to="/notifications"
                     className="relative"
-                    aria-label={`Notifications${unreadCount > 0 ? `, ${unreadCount} unread` : ""}`}
+                    aria-label={
+                      unreadCount > 0
+                        ? t("nav.notificationsUnread", { count: unreadCount })
+                        : t("nav.notifications")
+                    }
                   >
                     <FiBell className="w-6 h-6 text-white" />
                     {unreadCount > 0 ? (
@@ -158,7 +162,7 @@ const Navbar = () => {
                     to="/seller/login"
                     className="text-white text-sm hover:underline whitespace-nowrap"
                   >
-                    Sell with us
+                    {t("nav.sellWithUs")}
                   </Link>
                   <LoginFlot />
                 </>
@@ -167,7 +171,7 @@ const Navbar = () => {
             <button
               className="md:hidden mb-1"
               onClick={toggleDrawer}
-              aria-label={isOpen ? "Close menu" : "Open menu"}
+              aria-label={isOpen ? t("nav.closeMenu") : t("nav.openMenu")}
             >
               <FiMenu className="w-8 h-8 text-white" />
             </button>

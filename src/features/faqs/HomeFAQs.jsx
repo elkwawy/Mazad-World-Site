@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
+import useLocalization from "@/hooks/useLocalization";
 import SectionTitle from "@/components/ui/SectionTitle";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchFaqs } from "./faqsSlice";
@@ -8,6 +9,7 @@ import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
 export default function HomeFAQs() {
+  const { t } = useLocalization();
   const dispatch = useDispatch();
   const { faqs, status } = useSelector((state) => state.faqs);
 
@@ -26,7 +28,7 @@ export default function HomeFAQs() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-[65%_30%] items-center justify-between gap-8 containerAK">
       <div className="space-y-6">
-        <SectionTitle title="Frequently Asked Questions" />
+        <SectionTitle title={t("misc.faqsTitle")} />
         {status === "loading" || status === "idle" ? (
           Array.from({ length: 3 }).map((_, index) => (
             <div
@@ -65,8 +67,7 @@ export default function HomeFAQs() {
         ) : (
           <div className="col-span-6">
             <p className="text-md text-gray-500 mt-2">
-              Sorry, there are no FAQs available at the moment. Please check
-              back later.
+              {t("misc.faqsEmpty")}
             </p>
           </div>
         )}

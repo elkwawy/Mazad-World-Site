@@ -17,6 +17,20 @@ export const fetchHero = createAsyncThunk(
         error?.response?.data?.message || "Hero section not found!"
       );
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the hero is already loaded; pass
+    // { force: true } to refresh on demand.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { status } = getState().hero;
+      return (
+        status !== "loading" &&
+        status !== "succeeded" &&
+        status !== "fulfilled"
+      );
+    },
   }
 );
 

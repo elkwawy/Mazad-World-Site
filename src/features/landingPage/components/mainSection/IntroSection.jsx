@@ -20,7 +20,7 @@ const IntroSection = () => {
   return (
     <div className="bg-gray-100 py-7 px-12 max-lg:px-7 max-sm:px-4 rounded-lg relative overflow-hidden text-center">
       <h2 className="text-[29px] font-bold text-primary mb-4">
-        Welcome to Mazad World
+        {t("hero.welcomeTitle")}
       </h2>
       <p className="text-gray-700 max-w-2xl mx-auto leading-relaxed">
         {t("about_us.heroDescription")}
@@ -32,7 +32,7 @@ const IntroSection = () => {
             to={`/auction/${bestAuctionId}`}
             className="inline-block bg-secondary text-white px-6 py-2 rounded-full hover:bg-secondary/90 transition-colors"
           >
-            View featured auction
+            {t("hero.viewFeatured")}
           </Link>
         </div>
       ) : null}

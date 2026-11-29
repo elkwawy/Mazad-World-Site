@@ -10,7 +10,7 @@ import PasswordForm from "@/components/helpers/PasswordForm";
 import ButtonForm from "@/components/helpers/ButtonForm";
 
 const LoginFlot = () => {
-  const { dir } = useLocalization();
+  const { dir, t } = useLocalization();
   const { handleLogin, loading } = useAuthHook();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -37,11 +37,11 @@ const LoginFlot = () => {
     },
     validationSchema: Yup.object({
       email: Yup.string()
-        .email("Invalid email address")
-        .required("Email is Required"),
+        .email(t("validation.emailInvalid"))
+        .required(t("validation.emailRequired")),
       password: Yup.string()
-        .min(8, "Must be at least 8 characters")
-        .required("Password is Required"),
+        .min(8, t("validation.passwordMin"))
+        .required(t("validation.passwordRequired")),
     }),
     onSubmit: async (values) => {
       await handleLogin(values);
@@ -62,14 +62,14 @@ const LoginFlot = () => {
           } top-[50px] mx-auto z-40 bg-white shadow-lg p-5 text-sm w-[424px] max-sm:w-[320px]`}
         >
           <h1 className="text-xl pt-5 font-semibold">
-            Sign in to your account
+            {t("auth.signInToAccount")}
           </h1>
           <form
             className="w-full flex flex-col items-center gap-4 mt-5"
             onSubmit={formik.handleSubmit}
           >
             <InputForm
-              labelName="Email Address"
+              labelName={t("auth.emailAddress")}
               type="email"
               name="email"
               value={formik.values.email}
@@ -79,7 +79,7 @@ const LoginFlot = () => {
               errorMessage={formik.errors.email}
             />
             <PasswordForm
-              labelName="Password"
+              labelName={t("auth.password")}
               name="password"
               value={formik.values.password}
               onChange={formik.handleChange}
@@ -91,19 +91,19 @@ const LoginFlot = () => {
               to="/forgot-password"
               className="text-[#2DA5F3] ml-auto font-medium text-sm"
             >
-              Forget Password
+              {t("auth.forgotPassword")}
             </Link>
-            <ButtonForm title="LOGIN" loading={loading} type="submit" />
+            <ButtonForm title={t("auth.signIn")} loading={loading} type="submit" />
           </form>
           <div className="flex justify-center mt-3 mr-8">
-            Don’t have account
+            {t("auth.noAccount")}
           </div>
           <Link to="/signup">
             <button
               onClick={toggleMenu}
               className="bg-white trans border-secondary hover:border-primary rounded-md mt-3 h-[48px] max-md:w-[277px] w-[360px] flex justify-center items-center gap-2 text-sm font-semibold text-secondary border shadow-[#FFE7D6] "
             >
-              CREATE ACCOUNT
+              {t("auth.createAccount")}
             </button>
           </Link>
         </div>

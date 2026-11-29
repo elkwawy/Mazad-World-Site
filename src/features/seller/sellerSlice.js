@@ -3,6 +3,7 @@ import axiosInstance from "@/hooks/axiosInstance";
 import Cookies from "js-cookie";
 import { path } from "@/constant/paths";
 import { showToast } from "@/utils/showToast";
+import i18n from "@/languages/i18n";
 
 // Seller self-service: register / login / profile / own auctions
 // / own orders / create auction (as draft). Sellers have their own
@@ -27,6 +28,20 @@ export const fetchSellerMe = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(errMessage(error, "Seller profile not found!"));
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the profile is already loaded; pass
+    // { force: true } to refresh on demand.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { sellerStatus } = getState().seller;
+      return (
+        sellerStatus !== "loading" &&
+        sellerStatus !== "succeeded" &&
+        sellerStatus !== "fulfilled"
+      );
+    },
   }
 );
 
@@ -41,6 +56,21 @@ export const fetchSellerAuctions = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(errMessage(error, "Seller auctions not found!"));
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the auctions are already loaded; pass
+    // { force: true } to refresh on demand. Creating a draft
+    // prepends it to the store directly, so no refetch is needed.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { auctionsStatus } = getState().seller;
+      return (
+        auctionsStatus !== "loading" &&
+        auctionsStatus !== "succeeded" &&
+        auctionsStatus !== "fulfilled"
+      );
+    },
   }
 );
 
@@ -55,6 +85,20 @@ export const fetchSellerOrders = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(errMessage(error, "Seller orders not found!"));
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the orders are already loaded; pass
+    // { force: true } to refresh on demand.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { ordersStatus } = getState().seller;
+      return (
+        ordersStatus !== "loading" &&
+        ordersStatus !== "succeeded" &&
+        ordersStatus !== "fulfilled"
+      );
+    },
   }
 );
 
@@ -148,7 +192,7 @@ const sellerSlice = createSlice({
       })
       .addCase(createSellerAuction.fulfilled, (state, action) => {
         state.createStatus = "succeeded";
-        showToast("success", "Auction created as a draft!");
+        showToast("success", i18n.t("toasts.draftCreated"));
         if (action.payload) {
           state.auctions = [action.payload, ...(state.auctions ?? [])];
         }

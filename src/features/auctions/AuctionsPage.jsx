@@ -54,9 +54,11 @@ const AuctionsPage = () => {
   const update = (key, value) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
 
-  if (status === "succeeded" && (auctions ?? []).length === 0) {
-    return <EmptyPage name={"Auctions"} />;
-  }
+  // Round-2 fix: a no-results search used to replace the whole
+  // page (filters included) with the empty state, so the user
+  // could not refine without going back. The form now always
+  // renders; only the list area shows the empty state.
+  const noResults = status === "succeeded" && (auctions ?? []).length === 0;
 
   return (
     <div className="containerAK py-7 min-h-screen">
@@ -72,17 +74,17 @@ const AuctionsPage = () => {
           type="search"
           value={filters.q}
           onChange={(e) => update("q", e.target.value)}
-          placeholder="Search auctions..."
-          aria-label="Search auctions"
+          placeholder={t("filters.searchPlaceholder")}
+          aria-label={t("filters.searchPlaceholder")}
           className="inputD col-span-2"
         />
         <select
           value={filters.categoryId}
           onChange={(e) => update("categoryId", e.target.value)}
-          aria-label="Filter by category"
+          aria-label={t("filters.allCategories")}
           className="inputD"
         >
-          <option value="">All categories</option>
+          <option value="">{t("filters.allCategories")}</option>
           {(categories ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -92,22 +94,22 @@ const AuctionsPage = () => {
         <select
           value={filters.status}
           onChange={(e) => update("status", e.target.value)}
-          aria-label="Filter by status"
+          aria-label={t("filters.anyStatus")}
           className="inputD"
         >
-          <option value="">Any status</option>
-          <option value="active">Active</option>
-          <option value="ended">Ended</option>
-          <option value="awaiting_payment">Awaiting payment</option>
-          <option value="completed">Completed</option>
+          <option value="">{t("filters.anyStatus")}</option>
+          <option value="active">{t("filters.statusActive")}</option>
+          <option value="ended">{t("filters.statusEnded")}</option>
+          <option value="awaiting_payment">{t("filters.statusAwaitingPayment")}</option>
+          <option value="completed">{t("filters.statusCompleted")}</option>
         </select>
         <input
           type="number"
           min="0"
           value={filters.min_price}
           onChange={(e) => update("min_price", e.target.value)}
-          placeholder="Min price"
-          aria-label="Minimum price"
+          placeholder={t("filters.minPrice")}
+          aria-label={t("filters.minPrice")}
           className="inputD"
         />
         <input
@@ -115,20 +117,20 @@ const AuctionsPage = () => {
           min="0"
           value={filters.max_price}
           onChange={(e) => update("max_price", e.target.value)}
-          placeholder="Max price"
-          aria-label="Maximum price"
+          placeholder={t("filters.maxPrice")}
+          aria-label={t("filters.maxPrice")}
           className="inputD"
         />
         <select
           value={filters.sort}
           onChange={(e) => update("sort", e.target.value)}
-          aria-label="Sort auctions"
+          aria-label={t("filters.searchButton")}
           className="inputD"
         >
-          <option value="latest">Newest</option>
-          <option value="ending_soonest">Ending soonest</option>
-          <option value="price_asc">Price: low to high</option>
-          <option value="price_desc">Price: high to low</option>
+          <option value="latest">{t("filters.sortNewest")}</option>
+          <option value="ending_soonest">{t("filters.sortEndingSoonest")}</option>
+          <option value="price_asc">{t("filters.sortPriceAsc")}</option>
+          <option value="price_desc">{t("filters.sortPriceDesc")}</option>
         </select>
         <label className="flex items-center gap-2 text-sm text-gray-700">
           <input
@@ -136,13 +138,13 @@ const AuctionsPage = () => {
             checked={filters.ending_soon}
             onChange={(e) => update("ending_soon", e.target.checked)}
           />
-          Ending soon (24h)
+          {t("filters.endingSoon24h")}
         </label>
         <button
           type="submit"
           className="bg-secondary text-white rounded-md hover:bg-secondary/90 transition"
         >
-          Search
+          {t("filters.searchButton")}
         </button>
       </form>
 
@@ -152,7 +154,7 @@ const AuctionsPage = () => {
         for skeletons on every keystroke-free refetch. */}
       {status === "loading" && (auctions ?? []).length > 0 ? (
         <p className="text-center text-sm text-gray-500 mb-4">
-          Updating results…
+          {t("filters.updatingResults")}
         </p>
       ) : null}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -165,9 +167,11 @@ const AuctionsPage = () => {
                 <Skeleton height={20} width="60%" />
               </div>
             ))
-          : (auctions ?? []).map((auction) => (
-              <AuctionCard key={auction.id} auction={auction} />
-            ))}
+          : noResults
+            ? <EmptyPage name={"Auctions"} />
+            : (auctions ?? []).map((auction) => (
+                <AuctionCard key={auction.id} auction={auction} />
+              ))}
       </div>
       {status === "failed" && (
         <p className="text-center text-red-500 font-semibold mt-10">{error}</p>
@@ -179,7 +183,7 @@ const AuctionsPage = () => {
             disabled={status === "loading"}
             className="bg-secondary text-white px-8 py-2 rounded-full hover:bg-secondary/90 transition disabled:opacity-50"
           >
-            Load more
+            {t("filters.loadMore")}
           </button>
         </div>
       ) : null}

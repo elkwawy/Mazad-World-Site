@@ -5,15 +5,8 @@ import { fetchMyBids } from "./accountSlice";
 import RequireLogin from "./RequireLogin";
 import PageLoader from "@/components/PageLoader";
 import useAuthHook from "@/features/auth/hooks/useAuthHook";
+import useLocalization from "@/hooks/useLocalization";
 import { formatPrice, formatDate } from "@/utils/formatters";
-
-const STATUS_LABELS = {
-  won: "Won",
-  awaiting_payment: "Awaiting payment",
-  lost: "Lost",
-  leading: "Leading",
-  outbid: "Outbid",
-};
 
 const STATUS_STYLES = {
   won: "bg-green-100 text-green-800",
@@ -25,7 +18,16 @@ const STATUS_STYLES = {
 
 // My bids with all five backend statuses.
 const MyBidsPage = () => {
+  const { t } = useLocalization();
   const { isAuthenticated } = useAuthHook();
+  // Backend status codes mapped to translated labels.
+  const STATUS_LABELS = {
+    won: t("account.bidWon"),
+    awaiting_payment: t("account.bidAwaitingPayment"),
+    lost: t("account.bidLost"),
+    leading: t("account.bidLeading"),
+    outbid: t("account.bidOutbid"),
+  };
   const dispatch = useDispatch();
   const { myBids, myBidsStatus } = useSelector((state) => state.account);
   const [filter, setFilter] = useState("all");
@@ -34,7 +36,7 @@ const MyBidsPage = () => {
     if (isAuthenticated) dispatch(fetchMyBids());
   }, [dispatch, isAuthenticated]);
 
-  if (!isAuthenticated) return <RequireLogin title="My Bids" />;
+  if (!isAuthenticated) return <RequireLogin title={t("account.myBids")} />;
 
   const bids = (myBids ?? []).filter(
     (b) => filter === "all" || b.status === filter
@@ -42,7 +44,7 @@ const MyBidsPage = () => {
 
   return (
     <div className="containerAK py-7 min-h-screen">
-      <h1 className="text-4xl font-bold text-center mb-7">My Bids</h1>
+      <h1 className="text-4xl font-bold text-center mb-7">{t("account.myBids")}</h1>
 
       <div className="flex flex-wrap gap-2 justify-center mb-6">
         {["all", "leading", "outbid", "won", "awaiting_payment", "lost"].map(
@@ -56,7 +58,7 @@ const MyBidsPage = () => {
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              {s === "all" ? "All" : STATUS_LABELS[s]}
+              {s === "all" ? t("account.all") : STATUS_LABELS[s]}
             </button>
           )
         )}
@@ -66,10 +68,10 @@ const MyBidsPage = () => {
         useEffect, after the first paint — "idle"-only rendered the
         "No bids yet" empty state for one paint. */}
       {myBidsStatus === "loading" || myBidsStatus === "idle" ? (
-        <PageLoader text="Loading your bids…" />
+        <PageLoader text={t("account.loadingBids")} />
       ) : bids.length === 0 ? (
         <p className="text-center text-gray-500">
-          No bids yet. Browse the auctions and place your first bid!
+          {t("account.noBidsYet")}
         </p>
       ) : (
         <ul className="space-y-4 max-w-3xl mx-auto">
@@ -83,12 +85,12 @@ const MyBidsPage = () => {
                   to={`/auction/${bid.auction_id}`}
                   className="font-semibold hover:underline"
                 >
-                  {bid.auction?.title || bid.product_title || `Auction #${bid.auction_id}`}
+                  {bid.auction?.title || bid.product_title || t("account.auctionHash", { id: bid.auction_id })}
                 </Link>
                 <p className="text-sm text-gray-600">
-                  Your bid: {formatPrice(bid.bid_value)} ·{" "}
+                  {t("account.yourBid")} {formatPrice(bid.bid_value)} ·{" "}
                   {formatDate(bid.created_at)}
-                  {bid.is_auto_bid ? " · auto-bid" : ""}
+                  {bid.is_auto_bid ? ` · ${t("account.autoBidTag")}` : ""}
                 </p>
               </div>
               <span

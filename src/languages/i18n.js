@@ -19,7 +19,6 @@ i18n
         translation: German,
       },
     },
-    lng: "en", // اللغة الافتراضية
     fallbackLng: "en", // اللغة الاحتياطية
     debug: false,
     interpolation: {

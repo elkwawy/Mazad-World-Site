@@ -18,7 +18,7 @@ const HomeCategories = () => {
   if (status === "succeeded" && (categories ?? []).length === 0) {
     return (
       <div className="text-center py-10 text-gray-500 font-medium">
-        No categories available at the moment
+        {t("misc.categoriesEmpty")}
         <div className="mt-4 text-3xl text-gray-400 flex justify-center">
           <CgMenuGridO />
         </div>

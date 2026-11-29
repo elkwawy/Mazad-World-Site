@@ -22,6 +22,7 @@ import { IoLockClosedOutline } from "react-icons/io5";
 import { formatPrice, formatDate, effectivePrice } from "@/utils/formatters";
 import { showToast } from "@/utils/showToast";
 import useAuthHook from "@/features/auth/hooks/useAuthHook";
+import useLocalization from "@/hooks/useLocalization";
 
 // Live price updates: Reverb is OFF on the server (broadcast
 // driver is `log`), so the detail page re-fetches the auction
@@ -30,6 +31,7 @@ import useAuthHook from "@/features/auth/hooks/useAuthHook";
 const POLL_MS = 20000;
 
 const AuctionDetails = () => {
+  const { t } = useLocalization();
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
@@ -91,6 +93,17 @@ const AuctionDetails = () => {
     (a) => Number(a.auction_id) === Number(auctionId)
   );
   const price = effectivePrice(auctionData);
+  // Raw status codes from the API ("active", "ended", …) are mapped
+  // to translated labels; an unknown code falls back to the raw value.
+  const statusLabelKey = {
+    active: "auctionDetail.statusActive",
+    ended: "auctionDetail.statusEnded",
+    upcoming: "auctionDetail.statusUpcoming",
+    draft: "auctionDetail.statusDraft",
+    awaiting_payment: "auctionDetail.statusAwaitingPayment",
+    completed: "auctionDetail.statusCompleted",
+    cancelled: "auctionDetail.statusCancelled",
+  }[auctionData?.status];
   // The loaded auction for THIS id. A refetch (the 20s live-price
   // poll, or navigating to another auction) sets singleStatus to
   // "loading" — but as long as this auction is loaded, its content
@@ -102,12 +115,12 @@ const AuctionDetails = () => {
 
   const openBidModal = () => {
     if (!isAuthenticated) {
-      showToast("error", "Please sign in to place a bid.");
+      showToast("error", t("toasts.signInToBid"));
       navigate("/login");
       return;
     }
     if (user && user.is_verified === false) {
-      showToast("error", "Please verify your account before bidding.");
+      showToast("error", t("toasts.verifyBeforeBid"));
       navigate(`/verify-otp?email=${encodeURIComponent(user.email)}`);
       return;
     }
@@ -117,7 +130,7 @@ const AuctionDetails = () => {
   const handleSetAutoBid = async () => {
     const max = Number(autoBidMax);
     if (!max || max <= 0) {
-      showToast("error", "Enter a maximum amount for the auto-bid.");
+      showToast("error", t("toasts.enterMaxAutoBid"));
       return;
     }
     await dispatch(
@@ -129,7 +142,7 @@ const AuctionDetails = () => {
   const handleCreateAlert = async () => {
     const max = Number(alertPrice);
     if (!max || max <= 0) {
-      showToast("error", "Enter a maximum price for the alert.");
+      showToast("error", t("toasts.enterMaxAlert"));
       return;
     }
     await dispatch(
@@ -173,12 +186,12 @@ const AuctionDetails = () => {
               {mainImage ? (
                 <img
                   src={mainImage}
-                  alt={auctionData?.title || "Auction image"}
+                  alt={auctionData?.title || t("auctionCard.auctionImage")}
                   className="w-full h-[270px] object-fill rounded-lg shadow-md"
                 />
               ) : (
                 <div className="w-full h-[270px] bg-gray-200 rounded-lg flex items-center justify-center text-gray-400">
-                  No image
+                  {t("auctionCard.noImage")}
                 </div>
               )}
             </div>
@@ -209,15 +222,15 @@ const AuctionDetails = () => {
             {auctionData?.title}
           </h1>
           {isRefetching ? (
-            <p className="text-sm text-gray-500 mt-1">Updating price…</p>
+            <p className="text-sm text-gray-500 mt-1">{t("auctionDetail.updatingPrice")}</p>
           ) : null}
           <p className="text-gray-600 mt-2">{auctionData?.description}</p>
 
           <div className="mt-4">
-            <h2 className="text-lg font-semibold">More Details</h2>
+            <h2 className="text-lg font-semibold">{t("auctionDetail.moreDetails")}</h2>
             <div className="mt-2 flex justify-between sm:items-center max-sm:flex-col">
               <p className="text-gray-700">
-                - Start Price:{" "}
+                - {t("auctionDetail.startPrice")}{" "}
                 <span className="font-bold text-gray-900">
                   {auctionData?.starting_price == null
                     ? "—"
@@ -225,7 +238,7 @@ const AuctionDetails = () => {
                 </span>
               </p>
               <p className="text-gray-700">
-                - Start Time:{" "}
+                - {t("auctionDetail.startTime")}{" "}
                 <span className="font-bold text-gray-900">
                   {formatDate(auctionData?.start_time)}
                 </span>
@@ -233,13 +246,13 @@ const AuctionDetails = () => {
             </div>
             <div className="mt-2 flex justify-between sm:items-center max-sm:flex-col">
               <p className="text-gray-700">
-                - Current Price:{" "}
+                - {t("auctionDetail.currentPrice")}{" "}
                 <span className="font-bold text-green-600">
                   {price === null ? "—" : formatPrice(price)}
                 </span>
               </p>
               <p className="text-gray-700">
-                - End Time:{" "}
+                - {t("auctionDetail.endTime")}{" "}
                 <span className="font-bold text-gray-900">
                   {formatDate(auctionData?.end_time)}
                 </span>
@@ -248,7 +261,7 @@ const AuctionDetails = () => {
             <div className="mt-2 flex flex-wrap gap-2">
               <span className="text-sm bg-gray-100 px-3 py-1 rounded-full">
                 {auctionData?.bids_count ?? 0}{" "}
-                {(auctionData?.bids_count ?? 0) === 1 ? "bid" : "bids"}
+                {(auctionData?.bids_count ?? 0) === 1 ? t("auctionCard.bid") : t("auctionCard.bids")}
               </span>
               <span
                 className={`text-sm px-3 py-1 rounded-full ${
@@ -258,18 +271,19 @@ const AuctionDetails = () => {
                 }`}
               >
                 {auctionData?.reserve_met
-                  ? "Reserve price met"
-                  : "Reserve price not met"}
+                  ? t("auctionDetail.reservePriceMet")
+                  : t("auctionDetail.reservePriceNotMet")}
               </span>
               {auctionData?.anti_sniping_enabled ? (
                 <span className="text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
-                  Anti-sniping enabled — bids near the end extend the
-                  auction by {auctionData?.extend_minutes ?? 5} minutes
+                  {t("auctionDetail.antiSnipingNote", {
+                    minutes: auctionData?.extend_minutes ?? 5,
+                  })}
                 </span>
               ) : null}
               {auctionData?.seller ? (
                 <span className="text-sm bg-gray-100 px-3 py-1 rounded-full">
-                  Seller:{" "}
+                  {t("auctionDetail.sellerLabel")}{" "}
                   {auctionData.seller.business_name || auctionData.seller.name}
                 </span>
               ) : null}
@@ -279,7 +293,8 @@ const AuctionDetails = () => {
                 </span>
               ) : null}
               <span className="text-sm bg-gray-100 px-3 py-1 rounded-full">
-                Status: {auctionData?.status ?? "—"}
+                {t("auctionDetail.statusLabel")}{" "}
+                {statusLabelKey ? t(statusLabelKey) : (auctionData?.status ?? "—")}
               </span>
             </div>
           </div>
@@ -290,15 +305,15 @@ const AuctionDetails = () => {
                 onClick={openBidModal}
                 className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-md shadow-md hover:bg-secondary transition"
               >
-                Auction Now <ImHammer2 />
+                {t("auctionDetail.auctionNow")} <ImHammer2 />
               </button>
             ) : isAuctionEnded ? (
               <p className="text-xl font-bold text-red-600">
-                Auction has ended
+                {t("auctionDetail.auctionEndedTitle")}
               </p>
             ) : (
               <p className="text-xl font-bold text-gray-600">
-                Auction has not started yet
+                {t("auctionDetail.auctionNotStarted")}
               </p>
             )}
             {isAuctionActive ? (
@@ -308,7 +323,7 @@ const AuctionDetails = () => {
             ) : !isAuctionActive && !hasAuctionStarted ? (
               <div className="text-lg font-bold text-gray-900 flex items-center">
                 <IoLockClosedOutline className="mr-1 text-gray-600" />
-                {`Starts in ${formatTime(timeToStart)}`}
+                {t("auctionCard.startsIn", { time: formatTime(timeToStart) })}
               </div>
             ) : null}
           </div>
@@ -317,11 +332,11 @@ const AuctionDetails = () => {
           {isAuthenticated && isAuctionActive ? (
             <div className="grid md:grid-cols-2 gap-4 mt-8">
               <div className="bg-gray-50 border rounded-lg p-4">
-                <h3 className="font-semibold mb-2">Auto-bidding</h3>
+                <h3 className="font-semibold mb-2">{t("auctionDetail.autoBidding")}</h3>
                 {myAutoBid ? (
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm text-gray-700">
-                      Your maximum:{" "}
+                      {t("auctionDetail.yourMaximum")}{" "}
                       <span className="font-bold">
                         {formatPrice(myAutoBid.max_amount)}
                       </span>
@@ -332,7 +347,7 @@ const AuctionDetails = () => {
                       }
                       className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded-full hover:bg-red-200"
                     >
-                      Cancel auto-bid
+                      {t("auctionDetail.cancelAutoBid")}
                     </button>
                   </div>
                 ) : (
@@ -342,44 +357,43 @@ const AuctionDetails = () => {
                       min="0"
                       value={autoBidMax}
                       onChange={(e) => setAutoBidMax(e.target.value)}
-                      placeholder="Maximum amount"
-                      aria-label="Auto-bid maximum amount"
+                      placeholder={t("auctionDetail.maxAmountPlaceholder")}
+                      aria-label={t("auctionDetail.maxAmountPlaceholder")}
                       className="inputD flex-1"
                     />
                     <button
                       onClick={handleSetAutoBid}
                       className="bg-secondary text-white px-4 py-2 rounded-md hover:bg-secondary/90"
                     >
-                      Set auto-bid
+                      {t("auctionDetail.setAutoBid")}
                     </button>
                   </div>
                 )}
                 <p className="text-xs text-gray-500 mt-2">
-                  The platform bids for you in steps up to your maximum.
+                  {t("auctionDetail.autoBidHint")}
                 </p>
               </div>
               <div className="bg-gray-50 border rounded-lg p-4">
-                <h3 className="font-semibold mb-2">Price alert</h3>
+                <h3 className="font-semibold mb-2">{t("auctionDetail.priceAlertTitle")}</h3>
                 <div className="flex gap-2">
                   <input
                     type="number"
                     min="0"
                     value={alertPrice}
                     onChange={(e) => setAlertPrice(e.target.value)}
-                    placeholder="Alert me below this price"
-                    aria-label="Price alert maximum price"
+                    placeholder={t("auctionDetail.alertPlaceholder")}
+                    aria-label={t("auctionDetail.alertPlaceholder")}
                     className="inputD flex-1"
                   />
                   <button
                     onClick={handleCreateAlert}
                     className="bg-secondary text-white px-4 py-2 rounded-md hover:bg-secondary/90"
                   >
-                    Create alert
+                    {t("auctionDetail.createAlert")}
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-2">
-                  Get notified when a similar auction appears below this
-                  price.
+                  {t("auctionDetail.priceAlertHint")}
                 </p>
               </div>
             </div>
@@ -389,7 +403,7 @@ const AuctionDetails = () => {
         {/* Similar auctions */}
         {(similarAuctions ?? []).length > 0 ? (
           <div className="max-w-4xl mx-auto mt-12">
-            <h2 className="text-2xl font-bold mb-4">Similar Auctions</h2>
+            <h2 className="text-2xl font-bold mb-4">{t("auctionDetail.similarAuctions")}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {(similarAuctions ?? []).slice(0, 3).map((auction) => (
                 <AuctionCard key={auction.id} auction={auction} />

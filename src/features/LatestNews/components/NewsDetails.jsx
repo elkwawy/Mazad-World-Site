@@ -3,6 +3,7 @@ import { useParams, useLocation } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchSingleNews } from "../latestNewsSlice";
 import { formatDate } from "@/utils/formatters";
+import useLocalization from "@/hooks/useLocalization";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -13,6 +14,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 // t() as translation keys), and a null date renders nothing
 // instead of crashing on date.slice().
 const NewsDetails = () => {
+  const { t } = useLocalization();
   const { id } = useParams();
   const location = useLocation();
   const dispatch = useDispatch();
@@ -49,7 +51,7 @@ const NewsDetails = () => {
   if (!newsData) {
     return (
       <div className="container mx-auto px-4 py-10 min-h-screen">
-        <p className="text-center text-gray-500">News not found.</p>
+        <p className="text-center text-gray-500">{t("misc.newsNotFound")}</p>
       </div>
     );
   }

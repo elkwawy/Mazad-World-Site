@@ -96,8 +96,7 @@ export default function HomeSellers() {
         ) : (
           <div className="col-span-6">
             <p className="text-md text-gray-500 mt-2">
-              Sorry, there are no Products available at the moment. Please check
-              back later.
+              {t("misc.sellersEmpty")}
             </p>
           </div>
         )}

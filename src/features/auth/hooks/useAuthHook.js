@@ -6,6 +6,7 @@ import { cookieOptions } from "@/utils/cookieOptions";
 import { path } from "@/constant/paths";
 import axiosInstance from "@/hooks/axiosInstance";
 import { showToast } from "@/utils/showToast";
+import useLocalization from "@/hooks/useLocalization";
 
 // THE single auth implementation for clients (F3-5). The old
 // parallel Redux userSlice + useAuth hook were deleted.
@@ -15,6 +16,7 @@ import { showToast } from "@/utils/showToast";
 // returns 201 + an OTP message, so signup navigates to the OTP
 // screen instead of pretending the user is logged in.
 const useAuthHook = () => {
+  const { t } = useLocalization();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const { user, setUser } = useContext(UserContext);
@@ -40,13 +42,13 @@ const useAuthHook = () => {
     try {
       const response = await axiosInstance.post("site/login", values);
       saveSession(response.data?.data);
-      showToast("success", "Login successful!");
+      showToast("success", t("toasts.loginSuccess"));
       navigate(`/`);
       return true;
     } catch (error) {
       const status = error?.response?.status;
       const errorMessage =
-        error?.response?.data?.message || "An unexpected error occurred!";
+        error?.response?.data?.message || t("toasts.unexpectedError");
       showToast("error", errorMessage);
       // Unverified accounts must verify first — send them to OTP.
       if (status === 403) {
@@ -66,13 +68,13 @@ const useAuthHook = () => {
       await axiosInstance.post("site/register", values);
       showToast(
         "success",
-        "Account created! Please enter the verification code sent to your email."
+        t("toasts.accountCreated")
       );
       navigate(`/verify-otp?email=${encodeURIComponent(values.email)}`);
       return true;
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.message || "An unexpected error occurred!";
+        error?.response?.data?.message || t("toasts.unexpectedError");
       showToast("error", errorMessage);
       return false;
     } finally {
@@ -88,12 +90,12 @@ const useAuthHook = () => {
         otp,
       });
       saveSession(response.data?.data);
-      showToast("success", "Account verified successfully!");
+      showToast("success", t("toasts.accountVerified"));
       navigate(`/`);
       return true;
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.message || "Invalid verification code!";
+        error?.response?.data?.message || t("toasts.invalidOtp");
       showToast("error", errorMessage);
       return false;
     } finally {
@@ -108,12 +110,12 @@ const useAuthHook = () => {
       });
       showToast(
         "success",
-        response.data?.message || "A new code has been sent."
+        response.data?.message || t("toasts.codeResent")
       );
       return true;
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.message || "Could not resend the code!";
+        error?.response?.data?.message || t("toasts.resendFailed");
       showToast("error", errorMessage);
       return false;
     }
@@ -128,12 +130,12 @@ const useAuthHook = () => {
       showToast(
         "success",
         response.data?.message ||
-          "If an account exists for this email, a password reset link has been sent."
+          t("toasts.forgotSent")
       );
       return true;
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.message || "An unexpected error occurred!";
+        error?.response?.data?.message || t("toasts.unexpectedError");
       showToast("error", errorMessage);
       return false;
     } finally {
@@ -147,14 +149,14 @@ const useAuthHook = () => {
       await axiosInstance.post("site/reset-password", values);
       showToast(
         "success",
-        "Password reset successfully! Please sign in with your new password."
+        t("toasts.passwordResetSuccess")
       );
       navigate(`/login`);
       return true;
     } catch (error) {
       const errorMessage =
         error?.response?.data?.message ||
-        "Could not reset the password — the link may have expired.";
+        t("toasts.resetFailed");
       showToast("error", errorMessage);
       return false;
     } finally {
@@ -173,7 +175,7 @@ const useAuthHook = () => {
     }
     clearSession();
     navigate(`/`);
-    showToast("success", "Logout successful!");
+    showToast("success", t("toasts.logoutSuccess"));
   };
 
   const handleLogoutAll = async () => {
@@ -184,7 +186,7 @@ const useAuthHook = () => {
     }
     clearSession();
     navigate(`/`);
-    showToast("success", "Logged out from all devices!");
+    showToast("success", t("toasts.logoutAllSuccess"));
   };
 
   const isAuthenticated = Boolean(Cookies.get(path.token) || user);

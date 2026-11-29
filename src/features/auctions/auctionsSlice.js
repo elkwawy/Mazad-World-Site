@@ -1,6 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axiosInstance from "@/hooks/axiosInstance";
 import { showToast } from "@/utils/showToast";
+import i18n from "@/languages/i18n";
 
 // All responses use the backend envelope {success, message, data,
 // meta}: lists live in `data.data`, singles in `data.data` too.
@@ -64,14 +65,19 @@ export const auctionNow = createAsyncThunk(
       return response.data?.data ?? {};
     } catch (error) {
       const status = error?.response?.status;
-      const message =
-        error?.response?.data?.message || "Failed to place bid!";
+      const backendMessage = error?.response?.data?.message;
+      // Surface the backend's own message verbatim (e.g. "This
+      // auction has ended") — the old code mapped every 403 to
+      // "verify your account", which was wrong for ended auctions.
+      // The verify hint is only the fallback when the backend
+      // gives no usable message.
       const detail =
         status === 429
           ? "Too many bids — please wait a moment and try again."
-          : status === 403
-            ? "Please verify your account before bidding."
-            : message;
+          : backendMessage ||
+            (status === 403
+              ? "Please verify your account before bidding."
+              : "Failed to place bid!");
       return rejectWithValue(detail);
     }
   }
@@ -106,6 +112,20 @@ export const fetchRecommendedAuctions = createAsyncThunk(
         error?.response?.data?.message || "Recommendations not found!"
       );
     }
+  },
+  {
+    // Round-2 fix (429 on rapid navigation): skip while a load
+    // is in flight or the recommendations are already loaded;
+    // pass { force: true } to refresh on demand.
+    condition: (arg, { getState }) => {
+      if (arg?.force) return true;
+      const { recommendedStatus } = getState().auctions;
+      return (
+        recommendedStatus !== "loading" &&
+        recommendedStatus !== "succeeded" &&
+        recommendedStatus !== "fulfilled"
+      );
+    },
   }
 );
 
@@ -187,7 +207,7 @@ const auctionsSlice = createSlice({
       })
       .addCase(auctionNow.fulfilled, (state, action) => {
         state.bidStatus = "succeeded";
-        showToast("success", "Bid placed successfully!");
+        showToast("success", i18n.t("toasts.bidPlaced"));
         if (action.payload?.auction) {
           state.singleAuction = action.payload.auction;
         }

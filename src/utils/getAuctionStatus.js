@@ -20,19 +20,36 @@ export function useAuctionStatus(start_time, end_time, backendStatus) {
   };
 
   const isAuctionActiveNow = () => {
-    if (backendStatus) {
-      return backendStatus === "active";
-    }
     const now = Date.now();
     const startTime = new Date(start_time).getTime();
     const endTime = new Date(end_time).getTime();
+    if (backendStatus) {
+      if (backendStatus !== "active") return false;
+      // A stale "active": the close job has not flipped the row
+      // yet, but the end_time has passed — the bid endpoint
+      // rejects it as ended, so the UI must not offer bidding
+      // (or show a 00:00:00 countdown) either. Missing/invalid
+      // times keep the old backend-wins behaviour.
+      if (!Number.isNaN(endTime) && now > endTime) return false;
+      if (!Number.isNaN(startTime) && now < startTime) return false;
+      return true;
+    }
     return now >= startTime && now <= endTime;
   };
 
   const auctionEnded = () => {
     if (backendStatus) {
-      return ["ended", "awaiting_payment", "completed"].includes(
-        backendStatus
+      if (
+        ["ended", "awaiting_payment", "completed"].includes(backendStatus)
+      ) {
+        return true;
+      }
+      // Stale "active" past its end_time counts as ended too.
+      const endTime = new Date(end_time).getTime();
+      return (
+        backendStatus === "active" &&
+        !Number.isNaN(endTime) &&
+        Date.now() > endTime
       );
     }
     const now = Date.now();

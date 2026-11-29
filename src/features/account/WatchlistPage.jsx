@@ -4,9 +4,11 @@ import { fetchWatchlist, removeFromWatchlist } from "./accountSlice";
 import RequireLogin from "./RequireLogin";
 import PageLoader from "@/components/PageLoader";
 import useAuthHook from "@/features/auth/hooks/useAuthHook";
+import useLocalization from "@/hooks/useLocalization";
 import AuctionCard from "@/features/auctions/components/AuctionCard";
 
 const WatchlistPage = () => {
+  const { t } = useLocalization();
   const { isAuthenticated } = useAuthHook();
   const dispatch = useDispatch();
   const { watchlist, watchlistStatus } = useSelector((state) => state.account);
@@ -15,18 +17,17 @@ const WatchlistPage = () => {
     if (isAuthenticated) dispatch(fetchWatchlist());
   }, [dispatch, isAuthenticated]);
 
-  if (!isAuthenticated) return <RequireLogin title="Watchlist" />;
+  if (!isAuthenticated) return <RequireLogin title={t("account.myWatchlist")} />;
 
   return (
     <div className="containerAK py-7 min-h-screen">
-      <h1 className="text-4xl font-bold text-center mb-7">My Watchlist</h1>
+      <h1 className="text-4xl font-bold text-center mb-7">{t("account.myWatchlist")}</h1>
 
       {watchlistStatus === "loading" || watchlistStatus === "idle" ? (
-        <PageLoader text="Loading your watchlist…" />
+        <PageLoader text={t("account.loadingWatchlist")} />
       ) : (watchlist ?? []).length === 0 ? (
         <p className="text-center text-gray-500">
-          Your watchlist is empty. Tap the heart on any auction to follow
-          it here.
+          {t("account.watchlistEmpty")}
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -36,9 +37,9 @@ const WatchlistPage = () => {
               <button
                 onClick={() => dispatch(removeFromWatchlist(auction.id))}
                 className="absolute top-3 right-14 bg-white shadow rounded-full px-3 py-1.5 text-xs text-red-600 hover:bg-red-50"
-                aria-label={`Remove ${auction.title || "auction"} from watchlist`}
+                aria-label={t("account.removeFromWatchlist", { title: auction.title || "" })}
               >
-                Remove
+                {t("account.remove")}
               </button>
             </div>
           ))}

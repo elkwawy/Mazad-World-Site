@@ -4,6 +4,7 @@ import { fetchRecommendedAuctions } from "./auctionsSlice";
 import AuctionCard from "./components/AuctionCard";
 import SectionTitle from "@/components/ui/SectionTitle";
 import useAuthHook from "@/features/auth/hooks/useAuthHook";
+import useLocalization from "@/hooks/useLocalization";
 import Skeleton from "react-loading-skeleton";
 import "react-loading-skeleton/dist/skeleton.css";
 
@@ -11,6 +12,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 // GET /site/recommended (based on their watchlist + bid history).
 // Guests and clients without history see nothing here.
 const RecommendedAuctions = () => {
+  const { t } = useLocalization();
   const dispatch = useDispatch();
   const { isAuthenticated } = useAuthHook();
   const { recommendedAuctions, recommendedStatus } = useSelector(
@@ -37,7 +39,7 @@ const RecommendedAuctions = () => {
   ) {
     return (
       <div className="containerAK">
-        <SectionTitle title="Recommended for you" to={"/auctions"} />
+        <SectionTitle title={t("misc.recommendedTitle")} to={"/auctions"} />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">
           {Array.from({ length: 4 }).map((_, index) => (
             <div key={index} className="p-4 border rounded-lg shadow-md">
@@ -53,7 +55,7 @@ const RecommendedAuctions = () => {
 
   return (
     <div className="containerAK">
-      <SectionTitle title="Recommended for you" to={"/auctions"} />
+      <SectionTitle title={t("misc.recommendedTitle")} to={"/auctions"} />
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">
         {(recommendedAuctions ?? []).slice(0, 4).map((auction) => (
           <AuctionCard key={auction.id} auction={auction} />

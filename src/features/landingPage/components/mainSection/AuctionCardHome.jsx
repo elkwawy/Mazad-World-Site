@@ -4,9 +4,11 @@ import { Link } from "react-router-dom";
 import { IoLockClosedOutline } from "react-icons/io5";
 import { AiOutlineCloseCircle } from "react-icons/ai";
 import { useAuctionStatus } from "@/utils/getAuctionStatus";
+import useLocalization from "@/hooks/useLocalization";
 import { formatPrice, effectivePrice } from "@/utils/formatters";
 
 const AuctionCardHome = ({ auction }) => {
+  const { t } = useLocalization();
   const {
     timeRemaining,
     timeToStart,
@@ -24,7 +26,7 @@ const AuctionCardHome = ({ auction }) => {
       {!isAuctionActive && !hasAuctionStarted && (
         <div className="absolute top-0 left-1 px-3 py-1 rounded-full text-sm text-white font-medium shadow-md bg-gray-600">
           <IoLockClosedOutline className="mr-1 inline" />
-          {`Starts in ${formatTime(timeToStart)}`}
+          {t("auctionCard.startsIn", { time: formatTime(timeToStart) })}
         </div>
       )}
 
@@ -37,7 +39,7 @@ const AuctionCardHome = ({ auction }) => {
       {isAuctionEnded && (
         <div className="absolute top-0 left-1 px-3 py-1 rounded-full text-sm text-white font-medium shadow-md bg-red-700">
           <AiOutlineCloseCircle className="mr-1 inline" />
-          Auction Ended
+          {t("auctionCard.auctionEnded")}
         </div>
       )}
 
@@ -58,7 +60,7 @@ const AuctionCardHome = ({ auction }) => {
             : "bg-gray-600 hover:bg-gray-600/90"
         } text-white text-sm  px-6 py-3 rounded-full transition-colors`}
       >
-        {isAuctionActive ? "Auction Now" : "Show Auction"}
+        {isAuctionActive ? t("auctionDetail.auctionNow") : t("auctionDetail.showAuction")}
         {isAuctionActive ? (
           <ImHammer2 className="inline-block ml-1.5 rotate-90" />
         ) : (
@@ -69,7 +71,7 @@ const AuctionCardHome = ({ auction }) => {
         {image ? (
           <img
             src={image}
-            alt={auction?.title || "Auction image"}
+            alt={auction?.title || t("auctionCard.auctionImage")}
             className="max-w-full rounded-2xl -m-4 float-end w-[260px] h-[210px] object-fill"
           />
         ) : null}

@@ -9,9 +9,11 @@ import {
 import RequireLogin from "./RequireLogin";
 import PageLoader from "@/components/PageLoader";
 import useAuthHook from "@/features/auth/hooks/useAuthHook";
-import { formatDate } from "@/utils/formatters";
+import useLocalization from "@/hooks/useLocalization";
+import { formatPrice, formatDate } from "@/utils/formatters";
 
 const NotificationsPage = () => {
+  const { t } = useLocalization();
   const { isAuthenticated } = useAuthHook();
   const dispatch = useDispatch();
   const { notifications, notificationsStatus } = useSelector(
@@ -22,19 +24,21 @@ const NotificationsPage = () => {
     if (isAuthenticated) dispatch(fetchNotifications());
   }, [dispatch, isAuthenticated]);
 
-  if (!isAuthenticated) return <RequireLogin title="Notifications" />;
+  if (!isAuthenticated) return <RequireLogin title={t("account.notifications")} />;
 
   const unread = (notifications ?? []).filter((n) => !n.read_at).length;
 
   return (
     <div className="containerAK py-7 min-h-screen">
-      <h1 className="text-4xl font-bold text-center mb-2">Notifications</h1>
+      <h1 className="text-4xl font-bold text-center mb-2">{t("account.notifications")}</h1>
       {notificationsStatus === "loading" ||
       notificationsStatus === "idle" ? null : (
         <p className="text-center text-gray-600 mb-6">
           {unread === 0
-            ? "You are all caught up."
-            : `${unread} unread notification${unread === 1 ? "" : "s"}.`}
+            ? t("account.allCaughtUp")
+            : unread === 1
+              ? t("account.unreadOne")
+              : t("account.unreadMany", { count: unread })}
         </p>
       )}
       {unread > 0 ? (
@@ -43,18 +47,17 @@ const NotificationsPage = () => {
             onClick={() => dispatch(markAllNotificationsRead())}
             className="bg-secondary text-white px-5 py-2 rounded-full text-sm hover:bg-secondary/90"
           >
-            Mark all as read
+            {t("account.markAllRead")}
           </button>
         </div>
       ) : null}
 
       {notificationsStatus === "loading" ||
       notificationsStatus === "idle" ? (
-        <PageLoader text="Loading notifications…" />
+        <PageLoader text={t("account.loadingNotifications")} />
       ) : (notifications ?? []).length === 0 ? (
         <p className="text-center text-gray-500">
-          No notifications yet. You will be notified when you are outbid,
-          win an auction, or when an auction you follow is ending soon.
+          {t("account.noNotifications")}
         </p>
       ) : (
         <ul className="space-y-3 max-w-3xl mx-auto">
@@ -67,17 +70,17 @@ const NotificationsPage = () => {
             >
               <div>
                 <p className="font-medium capitalize">
-                  {n.type?.replace(/_/g, " ") || "Notification"}
+                  {n.type?.replace(/_/g, " ") || t("account.notificationFallback")}
                 </p>
                 <p className="text-sm text-gray-600">
                   {n.data?.auction_title
                     ? `${n.data.auction_title}`
                     : ""}
                   {n.data?.bid_amount
-                    ? ` — bid ${n.data.bid_amount}`
+                    ? ` — ${t("account.notificationBid", { amount: formatPrice(n.data.bid_amount) })}`
                     : ""}
                   {n.data?.end_time
-                    ? ` — ends ${formatDate(n.data.end_time)}`
+                    ? ` — ${t("account.notificationEnds", { date: formatDate(n.data.end_time) })}`
                     : ""}
                 </p>
                 <p className="text-xs text-gray-400 mt-1">
@@ -88,7 +91,7 @@ const NotificationsPage = () => {
                     to={`/auction/${n.data.auction_id}`}
                     className="text-sm text-secondary hover:underline"
                   >
-                    View auction
+                    {t("account.viewAuction")}
                   </Link>
                 ) : null}
               </div>
@@ -97,7 +100,7 @@ const NotificationsPage = () => {
                   onClick={() => dispatch(markNotificationRead(n.id))}
                   className="text-sm bg-secondary/10 text-secondary px-3 py-1 rounded-full hover:bg-secondary hover:text-white transition-colors whitespace-nowrap"
                 >
-                  Mark as read
+                  {t("account.markAsRead")}
                 </button>
               ) : null}
             </li>

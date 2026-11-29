@@ -6,8 +6,10 @@ import Navgit from "../components/Navgit";
 import InputForm from "@/components/helpers/InputForm";
 import PasswordForm from "@/components/helpers/PasswordForm";
 import ButtonForm from "@/components/helpers/ButtonForm";
+import useLocalization from "@/hooks/useLocalization";
 
 function Login() {
+  const { t } = useLocalization();
   const { handleLogin, loading } = useAuthHook();
 
   const formik = useFormik({
@@ -17,11 +19,11 @@ function Login() {
     },
     validationSchema: Yup.object({
       email: Yup.string()
-        .email("Invalid email address")
-        .required("Email is Required"),
+        .email(t("validation.emailInvalid"))
+        .required(t("validation.emailRequired")),
       password: Yup.string()
-        .min(8, "Must be at least 8 characters")
-        .required("Password is Required"),
+        .min(8, t("validation.passwordMin"))
+        .required(t("validation.passwordRequired")),
     }),
     onSubmit: async (values) => {
       await handleLogin(values);
@@ -35,13 +37,13 @@ function Login() {
         <div className="w-[90%] sm:w-[70%] rounded-lg border border-gray-200 shadow-2xl">
           <div className="flex items-center text-xl font-semibold">
             <button className="w-[50%] h-[60px] border-b-4 border-secondary">
-              Sign In
+              {t("auth.signIn")}
             </button>
             <Link
               to="/signup"
               className="w-[50%] h-[60px] flex items-center justify-center"
             >
-              Sign Up
+              {t("auth.signUp")}
             </Link>
           </div>
 
@@ -50,19 +52,19 @@ function Login() {
             onSubmit={formik.handleSubmit}
           >
             <InputForm
-              labelName="Email"
+              labelName={t("auth.email")}
               type="text"
               name="email"
               value={formik.values.email}
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               condition={formik.errors.email && formik.touched.email}
-              placeholder="Enter your email"
+              placeholder={t("auth.emailPlaceholder")}
               errorMessage={formik.errors.email}
             />
 
             <PasswordForm
-              labelName="Password"
+              labelName={t("auth.password")}
               type="password"
               name="password"
               value={formik.values.password}
@@ -77,10 +79,10 @@ function Login() {
               to="/forgot-password"
               className="text-[#2DA5F3] font-medium -ml-3 text-sm max-md:ml-10"
             >
-              Forget Password
+              {t("auth.forgotPassword")}
             </Link>
 
-            <ButtonForm title="Sign In" loading={loading} type="submit" />
+            <ButtonForm title={t("auth.signIn")} loading={loading} type="submit" />
           </form>
         </div>
       </div>
