@@ -249,6 +249,9 @@ export const German = {
     forgotPasswordHint:
       "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen des Passworts.",
     resetPasswordHint: "Wählen Sie ein neues Passwort für Ihr Konto.",
+    adminResetDone: "Passwort erfolgreich zurückgesetzt",
+    adminResetDoneHint:
+      "Ihr Admin-Passwort wurde zurückgesetzt. Bitte melden Sie sich im Admin-Dashboard an.",
     verifyTitle: "Bestätigen Sie Ihr Konto",
     verifyHintStart: "Wir haben einen 6-stelligen Code an",
     yourEmail: "Ihre E-Mail-Adresse",

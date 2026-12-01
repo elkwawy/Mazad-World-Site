@@ -245,6 +245,9 @@ export const English = {
     forgotPasswordHint:
       "Enter your email and we will send you a password reset link.",
     resetPasswordHint: "Choose a new password for your account.",
+    adminResetDone: "Password reset successfully",
+    adminResetDoneHint:
+      "Your admin password was reset. Please log in on the admin dashboard.",
     verifyTitle: "Verify your account",
     verifyHintStart: "We sent a 6-digit code to",
     yourEmail: "your email",

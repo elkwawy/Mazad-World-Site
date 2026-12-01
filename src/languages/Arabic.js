@@ -245,6 +245,9 @@ export const Arabic = {
     forgotPasswordHint:
       "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور.",
     resetPasswordHint: "اختر كلمة مرور جديدة لحسابك.",
+    adminResetDone: "تمت إعادة تعيين كلمة المرور بنجاح",
+    adminResetDoneHint:
+      "تمت إعادة تعيين كلمة مرور المسؤول. سجّل الدخول من لوحة تحكم المسؤول.",
     verifyTitle: "تأكيد حسابك",
     verifyHintStart: "أرسلنا رمزًا من 6 أرقام إلى",
     yourEmail: "بريدك الإلكتروني",

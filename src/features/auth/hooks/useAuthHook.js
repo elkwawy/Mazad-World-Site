@@ -143,20 +143,33 @@ const useAuthHook = () => {
     }
   };
 
-  const handleResetPassword = async (values) => {
+  // Reset password routes by actor type (D5/V1 fix). The reset
+  // email carries ?type=admin|client|seller and the token is
+  // broker-scoped — an admin token only validates on the users
+  // broker, so posting it to site/reset-password always 400s
+  // ("Invalid or expired reset token"). The seller page already
+  // had its own endpoint; the shared page now branches the same
+  // way. Admins log in on the dashboard (a different app), so a
+  // successful admin reset does NOT navigate to the client login
+  // — the page shows its own success panel instead.
+  const RESET_ENDPOINTS = {
+    admin: "reset-password",
+    seller: "seller/reset-password",
+    client: "site/reset-password",
+  };
+
+  const handleResetPassword = async (values, type = "client") => {
+    const endpoint = RESET_ENDPOINTS[type] || RESET_ENDPOINTS.client;
     setLoading(true);
     try {
-      await axiosInstance.post("site/reset-password", values);
-      showToast(
-        "success",
-        t("toasts.passwordResetSuccess")
-      );
-      navigate(`/login`);
+      await axiosInstance.post(endpoint, values);
+      showToast("success", t("toasts.passwordResetSuccess"));
+      if (type === "seller") navigate(`/seller/login`);
+      else if (type !== "admin") navigate(`/login`);
       return true;
     } catch (error) {
       const errorMessage =
-        error?.response?.data?.message ||
-        t("toasts.resetFailed");
+        error?.response?.data?.message || t("toasts.resetFailed");
       showToast("error", errorMessage);
       return false;
     } finally {

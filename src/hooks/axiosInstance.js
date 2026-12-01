@@ -43,14 +43,14 @@ axiosInstance.interceptors.response.use(
     const status = error?.response?.status;
     if (status === 401) {
       const url = error?.config?.url || "";
-      // Never bounce the login/register/OTP calls themselves.
+      // Never bounce the login/register/OTP/reset calls themselves.
       const isAuthCall =
         url.includes("site/login") ||
         url.includes("site/register") ||
         url.includes("site/verify-otp") ||
         url.includes("site/resend-otp") ||
         url.includes("site/forgot-password") ||
-        url.includes("site/reset-password") ||
+        url.includes("reset-password") ||
         url.includes("seller/login") ||
         url.includes("seller/register");
       if (!isAuthCall && Cookies.get(path.token)) {
